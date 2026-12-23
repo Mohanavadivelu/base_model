@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donpisha AI (ドンピシャ AI) — Enterprise EaaS Login</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23111820'/%3E%3Cpath d='M10 10H20.5C26.85 10 31 14.1 31 20C31 25.9 26.85 30 20.5 30H10V25.2H20.1C23.8 25.2 26 23.15 26 20C26 16.85 23.8 14.8 20.1 14.8H10V10Z' fill='%23FFF'/%3E%3Cpath d='M10 14.5L18.5 20L10 25.5V14.5Z' fill='%23D62828'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <style>
+    /* ========================================================================
+       Login Layout — Architectural Split Viewport
+       ======================================================================== */
+    body {
+      background: var(--surface-card);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .login-shell {
+      display: grid;
+      grid-template-columns: minmax(460px, 46%) 1fr;
+      min-height: 100vh;
+    }
+
+    /* ---------------- Left Panel: Precision Auth Workspace ---------------- */
+    .auth-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 44px 24px;
+      background: var(--surface-card);
+      border-right: 1px solid var(--border-subtle);
+      position: relative;
+      z-index: 2;
+    }
+
+    .auth-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* Brand Wordmark */
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .brand-emblem {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      line-height: 1;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+    }
+
+    .brand-name span {
+      color: var(--brand-crimson);
+    }
+
+    .brand-ai-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 3px 6px;
+      border-radius: 5px;
+      background: var(--ink-primary);
+      color: #fff;
+      transform: translateY(-0.5px);
+    }
+
+    /* Language Switcher */
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+
+    .lang-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .lang-btn.active {
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Auth Main Card Area */
+    .auth-main {
+      width: 100%;
+      max-width: 404px;
+      margin: 28px auto;
+    }
+
+    .auth-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--brand-crimson);
+      margin-bottom: 10px;
+    }
+
+    .auth-kicker-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-crimson);
+    }
+
+    .auth-heading {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
+      color: var(--ink-primary);
+    }
+
+    .auth-subtitle {
+      margin: 0 0 24px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    /* Mode Segmented Tabs (Email vs Enterprise SSO) */
+    .auth-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 22px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all var(--t-fast);
+    }
+
+    .mode-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .mode-tab.active {
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .mode-tab svg {
+      width: 15px;
+      height: 15px;
+      opacity: 0.8;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .req-star {
+      color: var(--brand-crimson);
+      margin-left: 2px;
+    }
+
+    .demo-fill-btn {
+      border: none;
+      background: var(--brand-crimson-soft);
+      color: var(--brand-crimson);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background var(--t-fast);
+    }
+
+    .demo-fill-btn:hover {
+      background: var(--brand-crimson-tint);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      width: 17px;
+      height: 17px;
+      color: var(--ink-muted);
+      pointer-events: none;
+      transition: color var(--t-fast);
+    }
+
+    .form-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 42px 0 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-size: 14px;
+      transition: border-color var(--t-fast), box-shadow var(--t-fast), background var(--t-fast);
+    }
+
+    .form-input::placeholder {
+      color: var(--ink-faint);
+    }
+
+    .form-input:hover {
+      border-color: var(--border-strong);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--brand-crimson);
+      box-shadow: 0 0 0 3.5px var(--brand-crimson-glow);
+    }
+
+    .input-wrap:focus-within .input-icon {
+      color: var(--brand-crimson);
+    }
+
+    .form-input.invalid {
+      border-color: var(--status-danger);
+      background: #FFFDFD;
+    }
+
+    .pwd-toggle {
+      position: absolute;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color var(--t-fast), background var(--t-fast);
+    }
+
+    .pwd-toggle:hover {
+      color: var(--ink-primary);
+      background: var(--surface-subtle);
+    }
+
+    .pwd-toggle svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* Options Row */
+    .form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 0 20px;
+      gap: 12px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-card);
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      transition: all var(--t-fast);
+      margin: 0;
+    }
+
+    .checkbox-label input::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      transform: scale(0);
+      transition: transform 120ms ease-in-out;
+      background-color: #fff;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    .checkbox-label input:checked {
+      background: var(--brand-crimson);
+      border-color: var(--brand-crimson);
+    }
+
+    .checkbox-label input:checked::before {
+      transform: scale(1);
+    }
+
+    .text-link {
+      border: none;
+      background: none;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--brand-crimson);
+      cursor: pointer;
+      text-decoration: none;
+      transition: color var(--t-fast);
+    }
+
+    .text-link:hover {
+      color: var(--brand-crimson-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Error Alert */
+    .form-alert {
+      display: none;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--status-danger-bg);
+      border: 1px solid rgba(220, 38, 38, 0.22);
+      color: #991B1B;
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .form-alert.show {
+      display: flex;
+    }
+
+    .form-alert svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--status-danger);
+    }
+
+    /* Primary CTA */
+    .btn-primary {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--brand-crimson);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-crimson);
+      transition: transform var(--t-fast), background var(--t-fast), box-shadow var(--t-fast);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-crimson-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px -6px rgba(214, 40, 40, 0.48);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary svg {
+      width: 16px;
+      height: 16px;
+      transition: transform var(--t-fast);
+    }
+
+    .btn-primary:hover:not(:disabled) svg.arrow-icon {
+      transform: translateX(3px);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn-primary.loading .spinner {
+      display: inline-block;
+    }
+
+    .btn-primary.loading .arrow-icon {
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* SSO Panel */
+    .sso-pane {
+      display: none;
+    }
+
+    .sso-pane.active {
+      display: block;
+    }
+
+    .email-pane {
+      display: block;
+    }
+
+    .email-pane.hidden {
+      display: none;
+    }
+
+    .sso-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--surface-chrome);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .sso-info svg {
+      width: 17px;
+      height: 17px;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Divider */
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0 18px;
+      color: var(--ink-faint);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    /* Provisioned Enterprise Access Card */
+    .enterprise-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-chrome);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .enterprise-box-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .enterprise-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--brand-crimson-soft);
+      border: 1px solid var(--brand-crimson-border);
+      color: var(--brand-crimson);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .enterprise-icon svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .enterprise-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0 0 2px;
+    }
+
+    .enterprise-desc {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .enterprise-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost-sm {
+      border: 1px solid var(--border-default);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--t-fast);
+    }
+
+    .btn-ghost-sm:hover {
+      border-color: var(--brand-crimson);
+      color: var(--brand-crimson);
+      background: var(--brand-crimson-soft);
+    }
+
+    .copy-email-btn {
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color var(--t-fast), background var(--t-fast);
+    }
+
+    .copy-email-btn:hover {
+      color: var(--ink-primary);
+      background: var(--surface-hover);
+    }
+
+    .copy-email-btn svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* Footer */
+    .auth-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--surface-subtle);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .footer-brand strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .footer-brand .brand-red {
+      color: var(--brand-crimson);
+      font-weight: 700;
+    }
+
+    .security-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .security-tag svg {
+      width: 13px;
+      height: 13px;
+      color: var(--status-success);
+    }
+
+    /* ---------------- Right Panel: Kobe Editorial Brand Canvas ---------------- */
+    .showcase-panel {
+      position: relative;
+      background-color: var(--surface-obsidian);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 46px 32px;
+      color: var(--ink-on-dark);
+    }
+
+    .showcase-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .showcase-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: right center;
+      display: block;
+      transition: filter 500ms var(--ease-out);
+    }
+
+    .showcase-panel.tower-boost .showcase-img {
+      filter: brightness(1.12) saturate(1.15);
+    }
+
+    .showcase-anim-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      transition: opacity 400ms var(--ease-out);
+    }
+
+    .showcase-panel.tower-boost .tower-core-glow {
+      opacity: 0.92;
+    }
+
+    /* Tower Architectural Animations (GPU-accelerated, calm & refined) */
+    .tower-core-glow {
+      animation: towerBreathe 5.5s ease-in-out infinite;
+    }
+
+    .tower-deck-halo {
+      animation: deckGlow 4.2s ease-in-out infinite;
+    }
+
+    .tower-scan-beam {
+      animation: towerScan 7.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    .cad-ring-cw {
+      transform-box: view-box;
+      transform-origin: 597.5px 418px;
+      animation: rotateCW 42s linear infinite;
+    }
+
+    .cad-ring-ccw {
+      transform-box: view-box;
+      transform-origin: 597.5px 418px;
+      animation: rotateCCW 58s linear infinite;
+    }
+
+    .cad-gear-ring {
+      transform-box: view-box;
+      transform-origin: 478px 694px;
+      animation: rotateCW 68s linear infinite;
+    }
+
+    .beacon-ring-1 {
+      transform-box: view-box;
+      transform-origin: 597.5px 362px;
+      animation: beaconPulse 4.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    .beacon-ring-2 {
+      transform-box: view-box;
+      transform-origin: 597.5px 362px;
+      animation: beaconPulse 4.4s cubic-bezier(0.16, 1, 0.3, 1) 2.2s infinite;
+    }
+
+    .beacon-core {
+      animation: beaconBlink 4.4s ease-in-out infinite;
+    }
+
+    .tower-spark-1 {
+      animation: sparkRise 5.2s linear infinite;
+    }
+
+    .tower-spark-2 {
+      animation: sparkRise 6.4s linear 1.9s infinite;
+    }
+
+    .tower-spark-3 {
+      animation: sparkRise 5.8s linear 3.7s infinite;
+    }
+
+    .water-shimmer {
+      animation: waterShimmer 6s ease-in-out infinite;
+    }
+
+    @keyframes towerBreathe {
+      0%, 100% { opacity: 0.32; }
+      50% { opacity: 0.72; }
+    }
+
+    @keyframes deckGlow {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.85; }
+    }
+
+    @keyframes towerScan {
+      0% { transform: translateY(535px); opacity: 0; }
+      10% { opacity: 0.95; }
+      82% { opacity: 0.9; }
+      95% { transform: translateY(-10px); opacity: 0; }
+      100% { transform: translateY(-10px); opacity: 0; }
+    }
+
+    @keyframes rotateCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes rotateCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes beaconPulse {
+      0% { transform: scale(0.25); opacity: 0.85; }
+      70% { opacity: 0.22; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+
+    @keyframes beaconBlink {
+      0%, 100% { opacity: 0.55; }
+      40% { opacity: 1; }
+    }
+
+    @keyframes sparkRise {
+      0% { transform: translateY(0px); opacity: 0; }
+      12% { opacity: 0.85; }
+      82% { opacity: 0.65; }
+      100% { transform: translateY(-495px); opacity: 0; }
+    }
+
+    @keyframes waterShimmer {
+      0%, 100% { opacity: 0.22; transform: scaleX(0.96); }
+      50% { opacity: 0.52; transform: scaleX(1.04); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tower-core-glow,
+      .tower-deck-halo,
+      .tower-scan-beam,
+      .cad-ring-cw,
+      .cad-ring-ccw,
+      .cad-gear-ring,
+      .beacon-ring-1,
+      .beacon-ring-2,
+      .beacon-core,
+      .tower-spark-1,
+      .tower-spark-2,
+      .tower-spark-3,
+      .water-shimmer {
+        animation: none !important;
+      }
+    }
+
+    /* Precision dark gradient overlays preserving luminous crimson tower on right */
+    .showcase-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(122deg, rgba(13, 18, 24, 0.88) 0%, rgba(13, 18, 24, 0.44) 44%, rgba(13, 18, 24, 0.04) 100%),
+        linear-gradient(180deg, rgba(13, 18, 24, 0.48) 0%, rgba(13, 18, 24, 0.04) 40%, rgba(13, 18, 24, 0.84) 82%, rgba(13, 18, 24, 0.96) 100%);
+    }
+
+    /* Subtle engineering blueprint grid lines */
+    .showcase-grid {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.07;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none;
+    }
+
+    .showcase-top,
+    .showcase-bottom {
+      position: relative;
+      z-index: 2;
+    }
+
+    .showcase-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .eaas-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-dark-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      color: rgba(248, 250, 252, 0.92);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #EF4444;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      animation: pulse 2.4s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .geo-coord {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-on-dark-faint);
+    }
+
+    .showcase-hero-copy {
+      max-width: 500px;
+    }
+
+    .showcase-title {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 2.7vw, 38px);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+    }
+
+    .showcase-title .accent {
+      color: #F87171;
+      position: relative;
+      display: inline-block;
+    }
+
+    .showcase-title .accent::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 2px;
+      background: var(--brand-crimson);
+      border-radius: 2px;
+      opacity: 0.85;
+    }
+
+    .showcase-lead {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink-on-dark-muted);
+    }
+
+    /* Bottom Interactive 4P EaaS Module */
+    .pillar-detail-card {
+      padding: 15px 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(17, 24, 32, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 76px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition:
+        opacity 320ms var(--ease-out),
+        transform 320ms var(--ease-out),
+        visibility 320ms var(--ease-out),
+        border-color var(--t-base);
+    }
+
+    .pillar-detail-card.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .pillar-detail-left {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pillar-detail-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pillar-detail-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FCA5A5;
+    }
+
+    .pillar-detail-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: rgba(248, 250, 252, 0.86);
+    }
+
+    .pillar-models {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+      max-width: 52%;
+    }
+
+    .model-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(214, 40, 40, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.34);
+      color: #FEE2E2;
+      white-space: nowrap;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .pillar-card {
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ink-on-dark);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all var(--t-fast);
+    }
+
+    .pillar-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--brand-crimson);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--t-base);
+    }
+
+    .pillar-card:hover {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .pillar-card.active {
+      background: rgba(214, 40, 40, 0.15);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .pillar-card.active::before {
+      transform: scaleX(1);
+    }
+
+    .pillar-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-on-dark-faint);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .pillar-card.active .pillar-num {
+      color: #FCA5A5;
+    }
+
+    .pillar-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      display: block;
+    }
+
+    .pillar-jp {
+      font-size: 11px;
+      color: var(--ink-on-dark-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Trust Metrics Strip */
+    .trust-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      flex-wrap: wrap;
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-on-dark-muted);
+    }
+
+    .trust-item strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .trust-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--brand-crimson);
+    }
+
+    /* ---------------- Modals & Toasts ---------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 18, 24, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 180ms ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface-card);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: slideUp 220ms var(--ease-out);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 20px 22px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--surface-subtle);
+    }
+
+    .modal-title {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .modal-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all var(--t-fast);
+    }
+
+    .modal-close:hover {
+      background: var(--surface-hover);
+      color: var(--ink-primary);
+    }
+
+    .modal-body {
+      padding: 18px 22px 22px;
+    }
+
+    .pill-select-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .pill-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-default);
+      background: var(--surface-card);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+      transition: all var(--t-fast);
+    }
+
+    .pill-check input {
+      display: none;
+    }
+
+    .pill-check.checked {
+      background: var(--brand-crimson-soft);
+      border-color: var(--brand-crimson);
+      color: var(--brand-crimson);
+    }
+
+    .modal-success {
+      display: none;
+      text-align: center;
+      padding: 12px 6px 6px;
+    }
+
+    .modal-success.show {
+      display: block;
+    }
+
+    .success-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--status-success-bg);
+      color: var(--status-success);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-obsidian);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 260ms var(--ease-out);
+      z-index: 60;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      flex-shrink: 0;
+    }
+
+    /* ---------------- Responsive Breakpoints ---------------- */
+    @media (max-width: 1080px) {
+      .login-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .auth-panel {
+        border-right: none;
+        padding: 24px 28px;
+      }
+
+      .showcase-panel {
+        min-height: 520px;
+        padding: 32px 28px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .pillars-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .pillar-detail-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .pillar-models {
+        max-width: 100%;
+        justify-content: flex-start;
+      }
+
+      .geo-coord {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-shell">
+    <!-- ==================== LEFT PANEL: AUTH WORKSPACE ==================== -->
+    <section class="auth-panel" aria-label="Sign in">
+      <header class="auth-topbar">
+        <a href="#" class="brand-lockup" aria-label="Donpisha AI Home">
+          <!-- Precision Geometric D-Arrow Emblem -->
+          <svg class="brand-emblem" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#111820" />
+            <path d="M10 10H20.5C26.85 10 31 14.1 31 20C31 25.9 26.85 30 20.5 30H10V25.2H20.1C23.8 25.2 26 23.15 26 20C26 16.85 23.8 14.8 20.1 14.8H10V10Z" fill="#FFFFFF" />
+            <path d="M10 14.5L18.5 20L10 25.5V14.5Z" fill="#D62828" />
+          </svg>
+          <div class="brand-wordmark">
+            <span class="brand-name">DON<span>PISHA</span></span>
+            <span class="brand-ai-pill">AI</span>
+          </div>
+        </a>
+
+        <!-- Bilingual EN / JP Toggle -->
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+        </div>
+      </header>
+
+      <main class="auth-main">
+        <div class="auth-kicker">
+          <span class="auth-kicker-dot"></span>
+          <span data-i18n="kicker">Enterprise EaaS Portal</span>
+        </div>
+        <h1 class="auth-heading" data-i18n="heading">Welcome back</h1>
+        <p class="auth-subtitle" data-i18n="subtitle">
+          Sign in with your organization account to manage engineering requirements and certified talent.
+        </p>
+
+        <!-- Auth Mode Switcher -->
+        <div class="auth-mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+            <span data-i18n="tabEmail">Email & Password</span>
+          </button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="sso">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+            <span data-i18n="tabSso">Enterprise SSO</span>
+          </button>
+        </div>
+
+        <!-- Validation Alert -->
+        <div id="formAlert" class="form-alert" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="formAlertText">Please enter a valid work email and password.</span>
+        </div>
+
+        <!-- Mode 1: Email & Password Form -->
+        <form id="loginForm" class="email-pane" novalidate>
+          <div class="form-group">
+            <div class="label-row">
+              <label for="emailInput" class="form-label">
+                <span data-i18n="emailLabel">Work Email</span><span class="req-star">*</span>
+              </label>
+              <button type="button" id="demoFillBtn" class="demo-fill-btn" data-i18n="fillDemo">Fill demo account</button>
+            </div>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <input
+                type="email"
+                id="emailInput"
+                class="form-input"
+                autocomplete="username"
+                placeholder="name@company.co.jp"
+                data-i18n-placeholder="emailPlaceholder"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="passwordInput" class="form-label">
+                <span data-i18n="passwordLabel">Password</span><span class="req-star">*</span>
+              </label>
+            </div>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input
+                type="password"
+                id="passwordInput"
+                class="form-input"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                data-i18n-placeholder="passwordPlaceholder"
+                required
+              />
+              <button type="button" id="togglePwdBtn" class="pwd-toggle" aria-label="Show password">
+                <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rememberMe" checked />
+              <span data-i18n="rememberMe">Keep me signed in</span>
+            </label>
+            <button type="button" id="openForgotBtn" class="text-link" data-i18n="forgotPwd">Forgot password?</button>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn-primary">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submitBtnText" data-i18n="signInBtn">Sign in to Workspace</span>
+            <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </form>
+
+        <!-- Mode 2: Enterprise SSO Form -->
+        <form id="ssoForm" class="sso-pane" novalidate>
+          <div class="sso-info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span data-i18n="ssoInfo">Sign in via your company's SAML 2.0 / Microsoft Entra ID / Okta identity provider.</span>
+          </div>
+          <div class="form-group">
+            <div class="label-row">
+              <label for="ssoDomainInput" class="form-label">
+                <span data-i18n="ssoLabel">Corporate Email or Domain</span><span class="req-star">*</span>
+              </label>
+            </div>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <input
+                type="text"
+                id="ssoDomainInput"
+                class="form-input"
+                placeholder="kawasaki-heavy.co.jp"
+              />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="ssoSubmitBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span data-i18n="ssoBtn">Continue with Enterprise SSO</span>
+            <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </form>
+
+        <div class="auth-divider">
+          <span data-i18n="dividerOr">Enterprise Onboarding</span>
+        </div>
+
+        <!-- Provisioned Access Card -->
+        <div class="enterprise-box">
+          <div class="enterprise-box-top">
+            <div class="enterprise-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+            </div>
+            <div>
+              <h2 class="enterprise-title" data-i18n="newOrgTitle">New to Donpisha AI?</h2>
+              <p class="enterprise-desc" data-i18n="newOrgDesc">
+                Organization workspaces are provisioned directly by iTechJapan for enterprise security.
+              </p>
+            </div>
+          </div>
+          <div class="enterprise-actions">
+            <button type="button" id="openAccessBtn" class="btn-ghost-sm">
+              <span data-i18n="requestAccessBtn">Request Enterprise Access</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </button>
+            <button type="button" id="copyEmailBtn" class="copy-email-btn" title="Copy email">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>info@itechjapan.jp</span>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="auth-footer">
+        <div class="footer-brand">
+          <span data-i18n="poweredBy">A platform by</span> <strong>iTech<span class="brand-red">Japan</span></strong> · © 2026
+        </div>
+        <div class="security-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>TLS 1.3 · B2B Provisioned</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== RIGHT PANEL: BRAND SHOWCASE ==================== -->
+    <aside id="showcasePanel" class="showcase-panel" aria-label="Donpisha AI EaaS Platform Overview">
+      <div class="showcase-media" aria-hidden="true">
+        <img
+          class="showcase-img"
+          src="../assets/kobe-hero.jpg"
+          alt="Kobe waterfront with crimson Kobe Port Tower and precision CAD engineering blueprint lines"
+        />
+        <!-- Pixel-locked SVG Animation Layer (exact 864x1152 match to kobe-hero.jpg) -->
+        <svg class="showcase-anim-svg" viewBox="0 0 864 1152" preserveAspectRatio="xMaxYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Exact hyperboloid silhouette clip of Kobe Port Tower -->
+            <clipPath id="towerClip">
+              <path d="M554,376 Q597.5,368 642,376 L635,442 Q620,535 623,608 Q638,735 666,895 L530,895 Q558,735 573,608 Q576,535 561,442 Z" />
+            </clipPath>
+
+            <!-- Soft internal crimson illumination gradient -->
+            <radialGradient id="towerCoreGrad" cx="50%" cy="46%" r="52%">
+              <stop offset="0%" stop-color="#FF5A5F" stop-opacity="0.72" />
+              <stop offset="48%" stop-color="#D62828" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#D62828" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Observation deck crown halo -->
+            <radialGradient id="deckHaloGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FF7A7A" stop-opacity="0.78" />
+              <stop offset="50%" stop-color="#D62828" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#D62828" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Vertical precision CAD scan line gradient -->
+            <linearGradient id="scanBeamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#D62828" stop-opacity="0" />
+              <stop offset="42%" stop-color="#FF4D4F" stop-opacity="0.42" />
+              <stop offset="50%" stop-color="#FFD6D6" stop-opacity="0.95" />
+              <stop offset="58%" stop-color="#FF4D4F" stop-opacity="0.42" />
+              <stop offset="100%" stop-color="#D62828" stop-opacity="0" />
+            </linearGradient>
+
+            <!-- Waterfront reflection shimmer -->
+            <radialGradient id="waterGlowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#D62828" stop-opacity="0.55" />
+              <stop offset="60%" stop-color="#D62828" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#D62828" stop-opacity="0" />
+            </radialGradient>
+
+            <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- 1. Rotating CAD Technical Reticle Rings around Tower Crown -->
+          <g class="cad-ring-cw" opacity="0.55">
+            <circle cx="597.5" cy="418" r="112" fill="none" stroke="#FCA5A5" stroke-width="0.9" stroke-dasharray="14 10 3 10" />
+            <circle cx="597.5" cy="418" r="96" fill="none" stroke="#FFFFFF" stroke-width="0.6" stroke-dasharray="2 14" opacity="0.5" />
+            <line x1="597.5" y1="296" x2="597.5" y2="308" stroke="#FCA5A5" stroke-width="1.2" />
+            <line x1="597.5" y1="528" x2="597.5" y2="540" stroke="#FCA5A5" stroke-width="1.2" />
+          </g>
+
+          <g class="cad-ring-ccw" opacity="0.42">
+            <circle cx="597.5" cy="418" r="142" fill="none" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="28 18 6 18" />
+            <circle cx="739.5" cy="418" r="2.5" fill="#FCA5A5" />
+            <circle cx="455.5" cy="418" r="2.5" fill="#FCA5A5" />
+          </g>
+
+          <!-- 2. Subtle Rotating Lower Blueprint Gear Ring -->
+          <g class="cad-gear-ring" opacity="0.32">
+            <circle cx="478" cy="694" r="64" fill="none" stroke="#CBD5E1" stroke-width="0.9" stroke-dasharray="8 6" />
+            <circle cx="478" cy="694" r="46" fill="none" stroke="#FCA5A5" stroke-width="0.7" stroke-dasharray="18 14" />
+          </g>
+
+          <!-- 3. Breathing Internal Illumination & Precision CAD Scan Beam (Clipped strictly to Tower Silhouette) -->
+          <g clip-path="url(#towerClip)">
+            <ellipse class="tower-core-glow" cx="597.5" cy="610" rx="86" ry="270" fill="url(#towerCoreGrad)" />
+            <ellipse class="tower-deck-halo" cx="597.5" cy="412" rx="64" ry="44" fill="url(#deckHaloGrad)" />
+
+            <!-- Upward sweeping laser scan bar -->
+            <g class="tower-scan-beam">
+              <rect x="520" y="366" width="155" height="36" fill="url(#scanBeamGrad)" />
+              <line x1="524" y1="384" x2="670" y2="384" stroke="#FFE4E6" stroke-width="1.6" opacity="0.92" />
+            </g>
+
+            <!-- Subtle vertical fiber-optic telemetry sparks rising up the core -->
+            <circle class="tower-spark-1" cx="597.5" cy="885" r="2.4" fill="#FFE4E6" filter="url(#softGlow)" />
+            <circle class="tower-spark-2" cx="589" cy="885" r="1.8" fill="#FCA5A5" filter="url(#softGlow)" />
+            <circle class="tower-spark-3" cx="606" cy="885" r="1.8" fill="#FCA5A5" filter="url(#softGlow)" />
+          </g>
+
+          <!-- 4. Observation Deck Crown Beacon & Expanding Telemetry Pulse -->
+          <circle class="beacon-ring-1" cx="597.5" cy="362" r="14" fill="none" stroke="#FF6B6B" stroke-width="1.2" />
+          <circle class="beacon-ring-2" cx="597.5" cy="362" r="14" fill="none" stroke="#FCA5A5" stroke-width="1" />
+          <circle class="beacon-core" cx="597.5" cy="362" r="3.2" fill="#FFF1F2" filter="url(#softGlow)" />
+
+          <!-- 5. Soft Waterfront Crimson Reflection Shimmer -->
+          <ellipse class="water-shimmer" cx="597.5" cy="962" rx="74" ry="18" fill="url(#waterGlowGrad)" style="transform-box: view-box; transform-origin: 597.5px 962px;" />
+        </svg>
+      </div>
+      <div class="showcase-overlay"></div>
+      <div class="showcase-grid"></div>
+
+      <div class="showcase-top">
+        <div class="showcase-meta-bar">
+          <div class="eaas-badge">
+            <span class="pulse-dot"></span>
+            <span>EAAS · ENGINEERING AS A SERVICE</span>
+          </div>
+          <span class="geo-coord">34°40'57"N 135°11'12"E · KOBE</span>
+        </div>
+
+        <div class="showcase-hero-copy">
+          <h2 class="showcase-title" id="showcaseTitle">
+            Precision engineering talent,<br />
+            <span class="accent">spot-on</span> for your roadmap.
+          </h2>
+          <p class="showcase-lead" data-i18n="showcaseLead">
+            One unified B2B workspace to procure, compare, and deploy 7-layer certified CAD, robotics, PLC, and software engineers across Japan and India.
+          </p>
+        </div>
+      </div>
+
+      <div class="showcase-bottom">
+        <!-- Dynamic Active Pillar Explanation Bar (auto-hides after 5s, reveals on hover/click) -->
+        <div id="pillarDetailCard" class="pillar-detail-card visible" aria-live="polite">
+          <div class="pillar-detail-left">
+            <div class="pillar-detail-header">
+              <span class="pillar-detail-tag" id="activePillarTag">01 · PEOPLE MODEL</span>
+            </div>
+            <p class="pillar-detail-desc" id="activePillarDesc">
+              Pre-vetted engineers ready for flexible dispatch or direct permanent hiring into your divisions.
+            </p>
+          </div>
+          <div class="pillar-models" id="activePillarModels">
+            <span class="model-chip">Haken (派遣)</span>
+            <span class="model-chip">Recruitment Partner</span>
+          </div>
+        </div>
+
+        <!-- Interactive 4P Selector Cards -->
+        <div class="pillars-grid" role="tablist" aria-label="4P Engagement Models">
+          <button type="button" class="pillar-card active" data-pillar="people" role="tab" aria-selected="true">
+            <span class="pillar-num">01</span>
+            <span class="pillar-name">People</span>
+            <span class="pillar-jp">ピープル</span>
+          </button>
+          <button type="button" class="pillar-card" data-pillar="project" role="tab" aria-selected="false">
+            <span class="pillar-num">02</span>
+            <span class="pillar-name">Project</span>
+            <span class="pillar-jp">プロジェクト</span>
+          </button>
+          <button type="button" class="pillar-card" data-pillar="product" role="tab" aria-selected="false">
+            <span class="pillar-num">03</span>
+            <span class="pillar-name">Product</span>
+            <span class="pillar-jp">プロダクト</span>
+          </button>
+          <button type="button" class="pillar-card" data-pillar="partner" role="tab" aria-selected="false">
+            <span class="pillar-num">04</span>
+            <span class="pillar-name">Partner</span>
+            <span class="pillar-jp">パートナー</span>
+          </button>
+        </div>
+
+        <!-- Bottom Trust Bar -->
+        <div class="trust-strip">
+          <div class="trust-item">
+            <span class="trust-dot"></span>
+            <span data-i18n="trust1"><strong>7-Layer</strong> Certified Engineers</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-dot"></span>
+            <span data-i18n="trust2"><strong>Japan ↔ India</strong> Delivery Corridor</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-dot"></span>
+            <span data-i18n="trust3"><strong>4P × 9</strong> EaaS Models</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== MODAL 1: FORGOT PASSWORD ==================== -->
+  <div id="forgotModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="forgotModalTitle" class="modal-title" data-i18n="forgotTitle">Reset your password</h3>
+          <p class="modal-sub" data-i18n="forgotSub">Enter your registered work email and we will send a secure one-time reset link.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="forgotForm">
+          <div class="form-group">
+            <label for="forgotEmail" class="form-label"><span data-i18n="emailLabel">Work Email</span><span class="req-star">*</span></label>
+            <div class="input-wrap" style="margin-top:6px;">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <input type="email" id="forgotEmail" class="form-input" placeholder="name@company.co.jp" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" data-i18n="sendResetBtn">Send Reset Link</button>
+        </form>
+        <div id="forgotSuccess" class="modal-success">
+          <div class="success-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h4 style="margin:0 0 6px;font-size:16px;" data-i18n="resetSentTitle">Reset link dispatched</h4>
+          <p style="margin:0 0 18px;font-size:13px;color:var(--ink-secondary);line-height:1.5;" data-i18n="resetSentDesc">
+            If an enterprise account matches that email, password reset instructions have been sent.
+          </p>
+          <button type="button" class="btn-ghost-sm" data-close-modal data-i18n="backToLogin">Return to Sign In</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: REQUEST ENTERPRISE ACCESS ==================== -->
+  <div id="accessModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="accessModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="accessModalTitle" class="modal-title" data-i18n="accessTitle">Request Enterprise Access</h3>
+          <p class="modal-sub" data-i18n="accessSub">Our Kobe enterprise team will provision your organization workspace and division hierarchy.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="accessForm">
+          <div class="form-group">
+            <label for="orgName" class="form-label"><span data-i18n="orgNameLabel">Organization / Company</span><span class="req-star">*</span></label>
+            <input type="text" id="orgName" class="form-input" style="padding-left:14px;margin-top:6px;" placeholder="e.g., Kawasaki Heavy Industries" required />
+          </div>
+          <div class="form-group">
+            <label for="reqEmail" class="form-label"><span data-i18n="emailLabel">Work Email</span><span class="req-star">*</span></label>
+            <input type="email" id="reqEmail" class="form-input" style="padding-left:14px;margin-top:6px;" placeholder="name@company.co.jp" required />
+          </div>
+          <div class="form-group">
+            <span class="form-label" data-i18n="interestLabel">4P Models of Interest</span>
+            <div class="pill-select-group">
+              <label class="pill-check checked"><input type="checkbox" name="interest" value="people" checked />People</label>
+              <label class="pill-check"><input type="checkbox" name="interest" value="project" />Project</label>
+              <label class="pill-check"><input type="checkbox" name="interest" value="product" />Product</label>
+              <label class="pill-check"><input type="checkbox" name="interest" value="partner" />Partner</label>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top:6px;" data-i18n="submitAccessBtn">Submit Onboarding Request</button>
+        </form>
+        <div id="accessSuccess" class="modal-success">
+          <div class="success-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h4 style="margin:0 0 6px;font-size:16px;" data-i18n="accessSentTitle">Onboarding request received</h4>
+          <p style="margin:0 0 18px;font-size:13px;color:var(--ink-secondary);line-height:1.5;" data-i18n="accessSentDesc">
+            An iTechJapan account specialist will contact you within 1 business day to configure your portal.
+          </p>
+          <button type="button" class="btn-ghost-sm" data-close-modal data-i18n="doneBtn">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastMessage">Copied</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Bilingual Dictionary (100% EN / JP Parity)
+    // =========================================================================
+    const I18N = {
+      en: {
+        kicker: 'Enterprise EaaS Portal',
+        heading: 'Welcome back',
+        subtitle: 'Sign in with your organization account to manage engineering requirements and certified talent.',
+        tabEmail: 'Email & Password',
+        tabSso: 'Enterprise SSO',
+        emailLabel: 'Work Email',
+        emailPlaceholder: 'name@company.co.jp',
+        fillDemo: 'Fill demo account',
+        passwordLabel: 'Password',
+        passwordPlaceholder: 'Enter your password',
+        rememberMe: 'Keep me signed in',
+        forgotPwd: 'Forgot password?',
+        signInBtn: 'Sign in to Workspace',
+        signingIn: 'Authenticating...',
+        ssoInfo: "Sign in via your company's SAML 2.0 / Microsoft Entra ID / Okta identity provider.",
+        ssoLabel: 'Corporate Email or Domain',
+        ssoBtn: 'Continue with Enterprise SSO',
+        dividerOr: 'Enterprise Onboarding',
+        newOrgTitle: 'New to Donpisha AI?',
+        newOrgDesc: 'Organization workspaces are provisioned directly by iTechJapan for enterprise security.',
+        requestAccessBtn: 'Request Enterprise Access',
+        poweredBy: 'A platform by',
+        showcaseTitleHtml: 'Precision engineering talent,<br /><span class="accent">spot-on</span> for your roadmap.',
+        showcaseLead: 'One unified B2B workspace to procure, compare, and deploy 7-layer certified CAD, robotics, PLC, and software engineers across Japan and India.',
+        trust1: '<strong>7-Layer</strong> Certified Engineers',
+        trust2: '<strong>Japan ↔ India</strong> Delivery Corridor',
+        trust3: '<strong>4P × 9</strong> EaaS Models',
+        forgotTitle: 'Reset your password',
+        forgotSub: 'Enter your registered work email and we will send a secure one-time reset link.',
+        sendResetBtn: 'Send Reset Link',
+        resetSentTitle: 'Reset link dispatched',
+        resetSentDesc: 'If an enterprise account matches that email, password reset instructions have been sent.',
+        backToLogin: 'Return to Sign In',
+        accessTitle: 'Request Enterprise Access',
+        accessSub: 'Our Kobe enterprise team will provision your organization workspace and division hierarchy.',
+        orgNameLabel: 'Organization / Company',
+        interestLabel: '4P Models of Interest',
+        submitAccessBtn: 'Submit Onboarding Request',
+        accessSentTitle: 'Onboarding request received',
+        accessSentDesc: 'An iTechJapan account specialist will contact you within 1 business day to configure your portal.',
+        doneBtn: 'Done',
+        errEmpty: 'Please enter both your work email and password.',
+        errEmail: 'Please enter a valid corporate email address.',
+        errSso: 'Please enter your corporate email or company domain.',
+        toastCopied: 'Copied info@itechjapan.jp to clipboard',
+        toastSignedIn: 'Signed in as Aota (Client Approver · Kawasaki) — Dashboard mockup next!',
+        toastSso: 'Redirecting to Enterprise SAML Identity Provider...',
+        pillars: {
+          people: {
+            tag: '01 · PEOPLE MODEL',
+            desc: 'Pre-vetted engineers ready for flexible dispatch or direct permanent hiring into your divisions.',
+            models: ['Haken (派遣)', 'Recruitment Partner']
+          },
+          project: {
+            tag: '02 · PROJECT MODEL',
+            desc: 'End-to-end managed engineering delivery or flexible time & material squads with milestone tracking.',
+            models: ['Project Outsourcing', 'Time & Material']
+          },
+          product: {
+            tag: '03 · PRODUCT MODEL',
+            desc: 'Scalable web, mobile, and industrial SaaS application development from PoC to modernization.',
+            models: ['New App Dev (新規開発)']
+          },
+          partner: {
+            tag: '04 · PARTNER MODEL',
+            desc: 'Long-term strategic alliances across AI implementation, R&D co-innovation, and technology expansion.',
+            models: ['AI Implementation', 'R&D Partner', 'Tech Partner', 'Sales Partner']
+          }
+        }
+      },
+      ja: {
+        kicker: 'エンタープライズ EaaS ポータル',
+        heading: 'おかえりなさい',
+        subtitle: '法人アカウントでログインし、技術案件の管理や認定エンジニアの評価を行います。',
+        tabEmail: 'メール・パスワード',
+        tabSso: '企業 SSO',
+        emailLabel: 'メールアドレス（ログインID）',
+        emailPlaceholder: 'name@company.co.jp',
+        fillDemo: 'デモ情報を入力',
+        passwordLabel: 'パスワード',
+        passwordPlaceholder: 'パスワードを入力',
+        rememberMe: 'ログイン状態を保持する',
+        forgotPwd: 'パスワードをお忘れですか？',
+        signInBtn: 'ワークスペースにログイン',
+        signingIn: '認証中...',
+        ssoInfo: '貴社の SAML 2.0 / Microsoft Entra ID / Okta を利用してシングルサインオンできます。',
+        ssoLabel: '法人メールまたはドメイン',
+        ssoBtn: '企業 SSO で続行',
+        dividerOr: '新規導入のご案内',
+        newOrgTitle: '初めてご利用の企業様へ',
+        newOrgDesc: 'セキュリティ確保のため、法人アカウントは iTechJapan より発行しております。',
+        requestAccessBtn: '法人アカウントを申請',
+        poweredBy: '運営:',
+        showcaseTitleHtml: '日本のものづくりに、<br /><span class="accent">ドンピシャ</span>な技術力を。',
+        showcaseLead: '日本とインドを結ぶ7層審査済みのCAD・ロボティクス・PLC・ソフトウェア技術者を、4Pモデルで一元調達・比較・運用。',
+        trust1: '<strong>7層評価</strong> 認定エンジニア',
+        trust2: '<strong>日本 ↔ インド</strong> 開発体制',
+        trust3: '<strong>4P × 9</strong> EaaS モデル',
+        forgotTitle: 'パスワードの再設定',
+        forgotSub: 'ご登録の法人メールアドレスを入力してください。再設定用リンクをお送りします。',
+        sendResetBtn: '再設定リンクを送信',
+        resetSentTitle: 'メールを送信しました',
+        resetSentDesc: '該当する法人アカウントが存在する場合、パスワード再設定のご案内を送信いたしました。',
+        backToLogin: 'ログイン画面に戻る',
+        accessTitle: '法人アカウント導入申請',
+        accessSub: '神戸の専任チームが貴社の組織・事業部構成に合わせたワークスペースを構築します。',
+        orgNameLabel: '貴社名・組織名',
+        interestLabel: 'ご関心のある 4P モデル',
+        submitAccessBtn: '導入相談を送信',
+        accessSentTitle: '申請を受け付けました',
+        accessSentDesc: '1営業日以内に iTechJapan 担当者よりご連絡いたします。',
+        doneBtn: '閉じる',
+        errEmpty: 'メールアドレスとパスワードを入力してください。',
+        errEmail: '有効な法人メールアドレスを入力してください。',
+        errSso: '法人メールアドレスまたは企業ドメインを入力してください。',
+        toastCopied: 'info@itechjapan.jp をコピーしました',
+        toastSignedIn: 'Aota（Client Approver · Kawasaki）としてログイン成功 — 次はダッシュボードを作成します！',
+        toastSso: '企業 SAML 認証プロバイダーへリダイレクトしています...',
+        pillars: {
+          people: {
+            tag: '01 · ピープル（人材）',
+            desc: '厳正な7層審査を通過した即戦力エンジニアを、派遣または正社員採用パートナーとしてご提案。',
+            models: ['派遣 (Haken)', '採用パートナー']
+          },
+          project: {
+            tag: '02 · プロジェクト（開発支援）',
+            desc: '要件定義から納品まで一貫して担う業務委託、または柔軟な準委任体制で推進します。',
+            models: ['業務委託', '準委任（時間単価）']
+          },
+          product: {
+            tag: '03 · プロダクト（製品開発）',
+            desc: 'PoCから本格SaaS・既存刷新まで、拡張性の高いWeb・モバイルアプリを設計・開発。',
+            models: ['新規アプリケーション開発']
+          },
+          partner: {
+            tag: '04 · パートナー（共創連携）',
+            desc: 'AI導入支援・研究開発・技術連携・販売拡大まで、中長期的な事業パートナーシップを構築。',
+            models: ['AI導入支援', '研究開発', '技術パートナー', '販売パートナー']
+          }
+        }
+      }
+    };
+
+    let currentLang = 'en';
+    let activePillar = 'people';
+    let toastTimer = null;
+
+    // =========================================================================
+    // Language Application
+    // =========================================================================
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const dict = I18N[lang];
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+
+      document.getElementById('showcaseTitle').innerHTML = dict.showcaseTitleHtml;
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      renderPillarDetail(activePillar);
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    // =========================================================================
+    // Interactive 4P Pillar Showcase (Show on hover/click, auto-hide after 5s)
+    // =========================================================================
+    const pillarDetailCard = document.getElementById('pillarDetailCard');
+    const pillarCards = document.querySelectorAll('.pillar-card');
+    let pillarHideTimer = null;
+    let isHoveringPillarUI = false;
+
+    function clearPillarHideTimer() {
+      if (pillarHideTimer) {
+        clearTimeout(pillarHideTimer);
+        pillarHideTimer = null;
+      }
+    }
+
+    function schedulePillarAutoHide(delayMs = 5000) {
+      clearPillarHideTimer();
+      pillarHideTimer = setTimeout(() => {
+        if (!isHoveringPillarUI) {
+          pillarDetailCard.classList.remove('visible');
+          showcasePanel.classList.remove('tower-boost');
+        }
+      }, delayMs);
+    }
+
+    const showcasePanel = document.getElementById('showcasePanel');
+
+    function showPillarDetail(pillarKey, autoHide = true) {
+      renderPillarDetail(pillarKey);
+      pillarDetailCard.classList.add('visible');
+      showcasePanel.classList.add('tower-boost');
+      if (autoHide) {
+        schedulePillarAutoHide(5000);
+      } else {
+        clearPillarHideTimer();
+      }
+    }
+
+    function renderPillarDetail(pillarKey) {
+      activePillar = pillarKey;
+      const data = I18N[currentLang].pillars[pillarKey];
+      document.getElementById('activePillarTag').textContent = data.tag;
+      document.getElementById('activePillarDesc').textContent = data.desc;
+
+      const modelsEl = document.getElementById('activePillarModels');
+      modelsEl.innerHTML = data.models
+        .map((m) => `<span class="model-chip">${m}</span>`)
+        .join('');
+
+      pillarCards.forEach((card) => {
+        const isActive = card.dataset.pillar === pillarKey;
+        card.classList.toggle('active', isActive);
+        card.setAttribute('aria-selected', String(isActive));
+      });
+    }
+
+    pillarCards.forEach((card) => {
+      card.addEventListener('mouseenter', () => {
+        isHoveringPillarUI = true;
+        showPillarDetail(card.dataset.pillar, false);
+      });
+
+      card.addEventListener('mouseleave', () => {
+        isHoveringPillarUI = false;
+        schedulePillarAutoHide(5000);
+      });
+
+      card.addEventListener('click', () => {
+        showPillarDetail(card.dataset.pillar, true);
+      });
+
+      card.addEventListener('focus', () => {
+        showPillarDetail(card.dataset.pillar, true);
+      });
+    });
+
+    pillarDetailCard.addEventListener('mouseenter', () => {
+      isHoveringPillarUI = true;
+      clearPillarHideTimer();
+    });
+
+    pillarDetailCard.addEventListener('mouseleave', () => {
+      isHoveringPillarUI = false;
+      schedulePillarAutoHide(5000);
+    });
+
+    // =========================================================================
+    // Auth Mode Tabs (Email vs SSO)
+    // =========================================================================
+    const loginForm = document.getElementById('loginForm');
+    const ssoForm = document.getElementById('ssoForm');
+    const formAlert = document.getElementById('formAlert');
+    const formAlertText = document.getElementById('formAlertText');
+
+    function hideAlert() {
+      formAlert.classList.remove('show');
+      document.querySelectorAll('.form-input.invalid').forEach((i) => i.classList.remove('invalid'));
+    }
+
+    function showAlert(msg) {
+      formAlertText.textContent = msg;
+      formAlert.classList.add('show');
+    }
+
+    document.querySelectorAll('.mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        hideAlert();
+        const mode = tab.dataset.mode;
+        document.querySelectorAll('.mode-tab').forEach((t) => {
+          const on = t.dataset.mode === mode;
+          t.classList.toggle('active', on);
+          t.setAttribute('aria-selected', String(on));
+        });
+        loginForm.classList.toggle('hidden', mode !== 'email');
+        ssoForm.classList.toggle('active', mode === 'sso');
+      });
+    });
+
+    // =========================================================================
+    // Password Visibility & Demo Account Fill
+    // =========================================================================
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const togglePwdBtn = document.getElementById('togglePwdBtn');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    togglePwdBtn.addEventListener('click', () => {
+      const showing = passwordInput.type === 'text';
+      passwordInput.type = showing ? 'password' : 'text';
+      eyeIcon.innerHTML = showing
+        ? '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'
+        : '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>';
+    });
+
+    document.getElementById('demoFillBtn').addEventListener('click', () => {
+      hideAlert();
+      emailInput.value = 'sanketh.siddaraju@gmail.com';
+      passwordInput.value = '••••••••••••';
+      emailInput.focus();
+    });
+
+    // =========================================================================
+    // Form Submissions (Simulated Interactive Sign-in)
+    // =========================================================================
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideAlert();
+      const email = emailInput.value.trim();
+      const pwd = passwordInput.value;
+
+      if (!email || !pwd) {
+        if (!email) emailInput.classList.add('invalid');
+        if (!pwd) passwordInput.classList.add('invalid');
+        showAlert(I18N[currentLang].errEmpty);
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailInput.classList.add('invalid');
+        showAlert(I18N[currentLang].errEmail);
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      const label = document.getElementById('submitBtnText');
+      btn.classList.add('loading');
+      btn.disabled = true;
+      label.textContent = I18N[currentLang].signingIn;
+
+      setTimeout(() => {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        label.textContent = I18N[currentLang].signInBtn;
+        showToast(I18N[currentLang].toastSignedIn);
+        setTimeout(() => {
+          window.location.href = '../dashboard/';
+        }, 700);
+      }, 850);
+    });
+
+    ssoForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideAlert();
+      const input = document.getElementById('ssoDomainInput');
+      if (!input.value.trim()) {
+        input.classList.add('invalid');
+        showAlert(I18N[currentLang].errSso);
+        return;
+      }
+      showToast(I18N[currentLang].toastSso);
+    });
+
+    // =========================================================================
+    // Copy Email & Modals
+    // =========================================================================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+    }
+
+    document.getElementById('copyEmailBtn').addEventListener('click', () => {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText('info@itechjapan.jp').catch(() => {});
+      }
+      showToast(I18N[currentLang].toastCopied);
+    });
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('open');
+      // Reset form/success state
+      const form = modal.querySelector('form');
+      const success = modal.querySelector('.modal-success');
+      if (form) { form.style.display = 'block'; form.reset(); }
+      if (success) success.classList.remove('show');
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+    }
+
+    document.getElementById('openForgotBtn').addEventListener('click', () => openModal('forgotModal'));
+    document.getElementById('openAccessBtn').addEventListener('click', () => openModal('accessModal'));
+
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', closeAllModals);
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeAllModals();
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllModals();
+    });
+
+    document.getElementById('forgotForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.target.style.display = 'none';
+      document.getElementById('forgotSuccess').classList.add('show');
+    });
+
+    document.getElementById('accessForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.target.style.display = 'none';
+      document.getElementById('accessSuccess').classList.add('show');
+    });
+
+    document.querySelectorAll('.pill-check').forEach((pill) => {
+      pill.addEventListener('click', (e) => {
+        e.preventDefault();
+        const cb = pill.querySelector('input');
+        cb.checked = !cb.checked;
+        pill.classList.toggle('checked', cb.checked);
+      });
+    });
+
+    // Initialize default language & initial 5-second auto-hide
+    applyLanguage('en');
+    schedulePillarAutoHide(5000);
+  </script>
+</body>
+</html>

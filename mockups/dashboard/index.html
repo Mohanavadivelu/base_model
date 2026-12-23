@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Donpisha AI (ドンピシャ AI)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23111820'/%3E%3Cpath d='M10 10H20.5C26.85 10 31 14.1 31 20C31 25.9 26.85 30 20.5 30H10V25.2H20.1C23.8 25.2 26 23.15 26 20C26 16.85 23.8 14.8 20.1 14.8H10V10Z' fill='%23FFF'/%3E%3Cpath d='M10 14.5L18.5 20L10 25.5V14.5Z' fill='%23D62828'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/app-shell.css" />
+  <style>
+    /* ========================================================================
+       Dashboard Content Layout
+       ======================================================================== */
+    .page-content {
+      padding: 24px 28px 36px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Welcome Hero Header */
+    .welcome-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .welcome-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-crimson);
+      margin-bottom: 4px;
+    }
+
+    .welcome-heading {
+      margin: 0 0 4px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .welcome-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .welcome-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ai-spark-icon {
+      color: #F87171;
+    }
+
+    /* ==================== KPI METRICS ROW ==================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color var(--t-fast), box-shadow var(--t-fast);
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .kpi-icon-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .kpi-icon-box.crimson {
+      background: var(--brand-crimson-soft);
+      color: var(--brand-crimson);
+    }
+
+    .kpi-icon-box svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--ink-primary);
+    }
+
+    .kpi-delta {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--status-success-bg);
+      color: var(--status-success);
+    }
+
+    .kpi-delta.neutral {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .kpi-delta.crimson {
+      background: var(--brand-crimson-soft);
+      color: var(--brand-crimson);
+    }
+
+    .kpi-foot {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mini-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .mini-bar span {
+      height: 100%;
+      border-radius: var(--radius-pill);
+    }
+
+    /* ==================== 4P EAAS PORTFOLIO MATRIX ==================== */
+    .surface-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group h2 {
+      margin: 0 0 2px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .section-title-group p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all var(--t-fast);
+    }
+
+    .filter-pill:hover {
+      color: var(--ink-primary);
+    }
+
+    .filter-pill.active {
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .filter-pill .pill-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .filter-pill.active .pill-num {
+      color: var(--brand-crimson);
+    }
+
+    /* 4P Columns */
+    .fourp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      padding: 18px 20px 20px;
+    }
+
+    .fourp-grid.single-focus {
+      grid-template-columns: 1fr;
+    }
+
+    .pillar-col {
+      background: var(--surface-chrome);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color var(--t-fast);
+    }
+
+    .pillar-col.hidden-col {
+      display: none;
+    }
+
+    .pillar-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pillar-col-title {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .pillar-col-en {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .pillar-col-jp {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brand-crimson);
+    }
+
+    .pillar-total-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--brand-crimson-soft);
+      color: var(--brand-crimson);
+    }
+
+    .pillar-total-badge.zero {
+      background: var(--surface-hover);
+      color: var(--ink-muted);
+    }
+
+    /* Sub-model Box */
+    .submodel-box {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .submodel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .submodel-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .submodel-name svg {
+      width: 14px;
+      height: 14px;
+      color: var(--brand-crimson);
+      flex-shrink: 0;
+    }
+
+    .submodel-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .submodel-start-btn {
+      border: none;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+
+    .submodel-start-btn:hover {
+      background: var(--brand-crimson-soft);
+      color: var(--brand-crimson);
+    }
+
+    /* Individual Requirement Mini Card */
+    .req-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 292px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .req-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .req-list::-webkit-scrollbar-thumb {
+      background: var(--border-default);
+      border-radius: 8px;
+    }
+
+    .req-card {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--surface-subtle);
+      background: var(--surface-chrome);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all var(--t-fast);
+    }
+
+    .req-card:hover {
+      background: var(--surface-card);
+      border-color: var(--brand-crimson-border);
+      box-shadow: var(--shadow-xs);
+      transform: translateY(-1px);
+    }
+
+    .req-card.hidden-search {
+      display: none;
+    }
+
+    .req-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .req-id {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .req-match-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1.5px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--status-success-bg);
+      color: var(--status-success);
+    }
+
+    .req-match-pill.review {
+      background: var(--status-warning-bg);
+      color: var(--status-warning);
+    }
+
+    .req-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .req-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .step-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .step-dot {
+      width: 11px;
+      height: 3.5px;
+      border-radius: 2px;
+      background: var(--border-subtle);
+    }
+
+    .step-dot.done {
+      background: var(--status-success);
+    }
+
+    .step-dot.current {
+      background: var(--brand-crimson);
+    }
+
+    .empty-submodel {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-default);
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .compact-submodels {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .compact-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* ==================== BOTTOM 3-COLUMN COMMAND DECK ==================== */
+    .command-grid {
+      display: grid;
+      grid-template-columns: 5fr 4fr 3fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .panel-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .mini-tabs {
+      display: inline-flex;
+      gap: 3px;
+      padding: 2.5px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+    }
+
+    .mini-tab {
+      border: none;
+      background: transparent;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-tab.active {
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .panel-body {
+      padding: 14px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--surface-subtle);
+      background: var(--surface-chrome);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Interview Items */
+    .schedule-item {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-chrome);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color var(--t-fast);
+    }
+
+    .schedule-item:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-card);
+    }
+
+    .schedule-item.hidden-tab {
+      display: none;
+    }
+
+    .date-tile {
+      width: 46px;
+      height: 48px;
+      border-radius: 9px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .date-tile.today {
+      background: var(--brand-crimson-soft);
+      border-color: var(--brand-crimson-border);
+    }
+
+    .date-mon {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--brand-crimson);
+    }
+
+    .date-day {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--ink-primary);
+    }
+
+    .schedule-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .schedule-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .schedule-sub {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tz-mono {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .tag-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--status-info-bg);
+      color: var(--status-info);
+    }
+
+    .tag-pill.candidate {
+      background: var(--status-success-bg);
+      color: var(--status-success);
+    }
+
+    /* Priority Actions List */
+    .action-item {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all var(--t-fast);
+    }
+
+    .action-item.resolved {
+      opacity: 0.55;
+      background: var(--surface-chrome);
+    }
+
+    .action-meta {
+      min-width: 0;
+    }
+
+    .action-code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--brand-crimson);
+      margin-bottom: 2px;
+    }
+
+    .action-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .action-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .btn-action-sm {
+      border: none;
+      background: var(--brand-crimson);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all var(--t-fast);
+    }
+
+    .btn-action-sm:hover {
+      background: var(--brand-crimson-hover);
+    }
+
+    .btn-action-sm.soft {
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-default);
+    }
+
+    .btn-action-sm.soft:hover {
+      border-color: var(--brand-crimson);
+      color: var(--brand-crimson);
+      background: var(--brand-crimson-soft);
+    }
+
+    .btn-action-sm.done {
+      background: var(--status-success-bg);
+      color: var(--status-success);
+      cursor: default;
+    }
+
+    /* Donpisha AI Spotlight Card (Signature Obsidian Accent) */
+    .ai-spotlight-card {
+      background: var(--surface-obsidian);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: var(--radius-xl);
+      color: var(--ink-on-dark);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .ai-spotlight-card::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -50px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(214, 40, 40, 0.34) 0%, rgba(214, 40, 40, 0) 70%);
+      pointer-events: none;
+    }
+
+    .ai-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+
+    .ai-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #FCA5A5;
+      white-space: nowrap;
+    }
+
+    .ai-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #EF4444;
+      flex-shrink: 0;
+    }
+
+    .score-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #34D399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .spot-profile {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      position: relative;
+    }
+
+    .spot-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #D62828, #7F1D1D);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .spot-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .spot-role {
+      font-size: 11.5px;
+      color: var(--ink-on-dark-muted);
+      line-height: 1.35;
+    }
+
+    .layer-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .layer-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .layer-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-on-dark-muted);
+    }
+
+    .layer-meta strong {
+      font-family: var(--font-mono);
+      color: #fff;
+    }
+
+    .layer-track {
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .layer-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #D62828, #F87171);
+    }
+
+    .layer-fill.emerald {
+      background: linear-gradient(90deg, #059669, #34D399);
+    }
+
+    .ai-tip-box {
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(214, 40, 40, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #FEE2E2;
+    }
+
+    .btn-ai-card {
+      width: 100%;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.10);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all var(--t-fast);
+    }
+
+    .btn-ai-card:hover {
+      background: var(--brand-crimson);
+      border-color: var(--brand-crimson);
+    }
+
+    /* ==================== SLIDE-OVER DRAWER & MODALS ==================== */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 18, 24, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      z-index: 60;
+    }
+
+    .overlay-backdrop.open {
+      display: flex;
+    }
+
+    .overlay-backdrop.center {
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay-backdrop.drawer-mode {
+      justify-content: flex-end;
+    }
+
+    .slide-drawer {
+      width: min(500px, 100vw);
+      height: 100vh;
+      background: var(--surface-card);
+      border-left: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      animation: drawerIn 240ms var(--ease-out);
+    }
+
+    @keyframes drawerIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    .modal-box {
+      width: min(540px, 100%);
+      max-height: 90vh;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalIn 200ms var(--ease-out);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sheet-head {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--surface-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sheet-head h3 {
+      margin: 0 0 3px;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .sheet-head p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .sheet-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sheet-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--surface-subtle);
+      background: var(--surface-chrome);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Drawer 6-Step Progress */
+    .stepper-6 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .step-box {
+      padding: 8px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-chrome);
+      font-size: 11px;
+    }
+
+    .step-box.done {
+      background: var(--status-success-bg);
+      border-color: rgba(15, 138, 95, 0.25);
+    }
+
+    .step-box.current {
+      background: var(--brand-crimson-soft);
+      border-color: var(--brand-crimson-border);
+    }
+
+    .step-box strong {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-primary);
+    }
+
+    .step-box span {
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .meta-cell {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-chrome);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .meta-cell label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .meta-cell div {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .skill-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .skill-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-default);
+      color: var(--ink-primary);
+    }
+
+    /* Form Controls inside Modals */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .field-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-size: 13px;
+    }
+
+    .field-control:focus {
+      outline: none;
+      border-color: var(--brand-crimson);
+      box-shadow: 0 0 0 3px var(--brand-crimson-glow);
+    }
+
+    .ai-output-card {
+      display: none;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-obsidian);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .ai-output-card.show {
+      display: block;
+    }
+
+    .ai-extracted-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .ai-extracted-cell {
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .ai-extracted-cell small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #FCA5A5;
+      margin-bottom: 2px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1280px) {
+      .fourp-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .command-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .ai-spotlight-card {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .command-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ai-spotlight-card {
+        grid-column: span 1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-content {
+        padding: 16px;
+      }
+
+      .kpi-grid,
+      .fourp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-layout">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <a href="./index.html" class="brand-lockup">
+          <svg class="brand-emblem" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#111820" />
+            <path d="M10 10H20.5C26.85 10 31 14.1 31 20C31 25.9 26.85 30 20.5 30H10V25.2H20.1C23.8 25.2 26 23.15 26 20C26 16.85 23.8 14.8 20.1 14.8H10V10Z" fill="#FFFFFF" />
+            <path d="M10 14.5L18.5 20L10 25.5V14.5Z" fill="#D62828" />
+          </svg>
+          <div class="brand-wordmark">
+            <span class="brand-name">DON<span>PISHA</span></span>
+            <span class="brand-ai-pill">AI</span>
+          </div>
+        </a>
+        <button type="button" id="collapseSidebarBtn" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+      </div>
+
+      <!-- Enterprise Tenant Badge -->
+      <div class="tenant-pill">
+        <div class="tenant-avatar">K</div>
+        <div class="tenant-meta">
+          <div class="tenant-name">Kawasaki</div>
+          <div class="tenant-sub" data-i18n="tenantSub">Energy & Control Div.</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label" data-i18n="navSecWorkspace">Workspace</div>
+
+        <a href="./index.html" class="nav-item active" title="Dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span class="nav-label" data-i18n="navDashboard">Dashboard</span>
+        </a>
+
+        <button type="button" class="nav-item" data-toast-nav="Certified Profiles" title="Certified Profiles">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
+          <span class="nav-label" data-i18n="navCertified">Certified Profiles</span>
+          <span class="nav-badge crimson">18</span>
+        </button>
+
+        <!-- Expandable My Requirements Accordion -->
+        <div id="reqAccordion" class="nav-accordion open">
+          <button type="button" id="reqAccordionBtn" class="nav-item" title="My Requirements">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            <span class="nav-label" data-i18n="navRequirements">My Requirements</span>
+            <span class="nav-badge">12</span>
+            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="nav-submenu">
+            <button type="button" class="nav-subitem" data-jump-pillar="people" title="People (10)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <span class="nav-sub-label" data-i18n="pillarPeople">People</span>
+              <span class="nav-sub-count">10</span>
+            </button>
+            <button type="button" class="nav-subitem" data-jump-pillar="project" title="Project (1)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span class="nav-sub-label" data-i18n="pillarProject">Project</span>
+              <span class="nav-sub-count">1</span>
+            </button>
+            <button type="button" class="nav-subitem" data-jump-pillar="product" title="Product (0)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+              <span class="nav-sub-label" data-i18n="pillarProduct">Product</span>
+              <span class="nav-sub-count">0</span>
+            </button>
+            <button type="button" class="nav-subitem" data-jump-pillar="partner" title="Partner (1)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+              <span class="nav-sub-label" data-i18n="pillarPartner">Partner</span>
+              <span class="nav-sub-count">1</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-section-label" data-i18n="navSecOps">Operations</div>
+
+        <button type="button" class="nav-item" data-toast-nav="My Interviews" title="My Interviews">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+          <span class="nav-label" data-i18n="navInterviews">My Interviews</span>
+          <span class="nav-badge">3</span>
+        </button>
+
+        <button type="button" class="nav-item" data-toast-nav="My Resources" title="My Resources">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-label" data-i18n="navResources">My Resources</span>
+          <span class="nav-badge">14</span>
+        </button>
+
+        <button type="button" class="nav-item" data-toast-nav="My Reports" title="My Reports">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span class="nav-label" data-i18n="navReports">My Reports</span>
+        </button>
+
+        <button type="button" class="nav-item" data-toast-nav="Upload Link Vault" title="Upload Link">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <span class="nav-label" data-i18n="navUpload">Upload Link</span>
+        </button>
+
+        <div class="nav-section-label" data-i18n="navSecOrg">Organization</div>
+
+        <button type="button" class="nav-item" data-toast-nav="Organization & RBAC" title="Organization">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+          <span class="nav-label" data-i18n="navOrg">Organization</span>
+        </button>
+
+        <button type="button" class="nav-item" data-toast-nav="About Donpisha AI" title="About Donpisha">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span class="nav-label" data-i18n="navAbout">About Donpisha</span>
+        </button>
+      </nav>
+
+      <!-- Kobe Support Desk Card -->
+      <div class="sidebar-desk-card">
+        <div class="desk-top"><span class="desk-dot"></span><span>KOBE ENTERPRISE DESK</span></div>
+        <p class="desk-text" data-i18n="deskText">Dedicated iTechJapan delivery lead online for Kawasaki.</p>
+        <button type="button" id="bookSalesDeskBtn" class="desk-btn" data-i18n="deskBtn">Book 15-min Sales Sync</button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN COLUMN ==================== -->
+    <div class="app-main">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <h1 class="topbar-title" data-i18n="pageTitle">Dashboard</h1>
+          <span class="topbar-tz">JST · UTC+9</span>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Global Search -->
+          <div class="global-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="globalSearchInput" placeholder="Filter requirements, ID, skills..." data-i18n-placeholder="searchPlaceholder" />
+            <span class="search-kbd">/</span>
+          </div>
+
+          <!-- Bilingual EN / 日本語 Switcher -->
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn active" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+          </div>
+
+          <!-- Working Notifications Bell -->
+          <div class="popover-wrap">
+            <button type="button" id="notifBtn" class="notif-btn" aria-label="Notifications">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span id="notifDot" class="notif-dot"></span>
+            </button>
+            <div id="notifDropdown" class="dropdown-panel">
+              <div class="dropdown-head">
+                <h4 id="notifHeading" data-i18n="notifTitle">Notifications (3)</h4>
+                <button type="button" id="markReadBtn" class="dropdown-link" data-i18n="markRead">Mark all read</button>
+              </div>
+              <div class="notif-item unread">
+                <span class="notif-bullet"></span>
+                <div>
+                  <p class="notif-title">2 Certified Profiles (90%+) matched to HK-2611-5</p>
+                  <span class="notif-time">18 mins ago · Donpisha AI Match</span>
+                </div>
+              </div>
+              <div class="notif-item unread">
+                <span class="notif-bullet"></span>
+                <div>
+                  <p class="notif-title">iTechJapan completed Step 2 Review for PR-2611-1</p>
+                  <span class="notif-time">2 hours ago · Project Outsourcing</span>
+                </div>
+              </div>
+              <div class="notif-item unread">
+                <span class="notif-bullet"></span>
+                <div>
+                  <p class="notif-title">Interview confirmed: Lokesh Kumar (Dec 24, 15:00 JST)</p>
+                  <span class="notif-time">Yesterday · Energy Division 1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Menu -->
+          <div class="popover-wrap">
+            <button type="button" id="profileBtn" class="profile-trigger">
+              <div class="profile-avatar">AO</div>
+              <div class="profile-meta">
+                <span class="profile-name">Aota</span>
+                <span class="profile-role">Client Approver</span>
+              </div>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-muted)"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="profileDropdown" class="dropdown-panel compact">
+              <div class="menu-list">
+                <button type="button" class="menu-action" data-toast-nav="My Profile">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span data-i18n="menuProfile">Account Profile</span>
+                </button>
+                <button type="button" class="menu-action" data-toast-nav="Create Organization User">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                  <span data-i18n="menuCreateUser">Invite Org Member</span>
+                </button>
+                <div class="menu-sep"></div>
+                <a href="../login/" class="menu-action danger">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                  <span data-i18n="menuLogout">Sign out</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== DASHBOARD CONTENT ==================== -->
+      <main class="page-content">
+        <!-- Row 1: Executive Greeting & Primary Actions -->
+        <section class="welcome-row">
+          <div>
+            <div class="welcome-kicker">KAWASAKI · EAAS COMMAND CENTER</div>
+            <h2 class="welcome-heading" data-i18n="welcomeHeading">Good evening, Aota</h2>
+            <p class="welcome-sub" data-i18n="welcomeSub">
+              12 active requirements across 4P EaaS models · 4 items awaiting Client Approver action.
+            </p>
+          </div>
+          <div class="welcome-actions">
+            <button type="button" id="openAiAssistBtn" class="btn-obsidian">
+              <svg class="ai-spark-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+              <span data-i18n="btnAiAssist">AI Requirement Assistant</span>
+            </button>
+            <button type="button" id="openCreateReqBtn" class="btn-crimson">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              <span data-i18n="btnNewReq">Add New Requirement</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Row 2: 4 Executive KPI Cards -->
+        <section class="kpi-grid" aria-label="Key metrics">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpi1Label">Active Requirements</span>
+              <div class="kpi-icon-box crimson">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value">12</span>
+              <span class="kpi-delta">+3 this month</span>
+            </div>
+            <div class="mini-bar" title="People 10 · Project 1 · Partner 1">
+              <span style="width:82%;background:#D62828;"></span>
+              <span style="width:9%;background:#111820;"></span>
+              <span style="width:9%;background:#D97706;"></span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpi2Label">AI-Matched Profiles</span>
+              <div class="kpi-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value">18</span>
+              <span class="kpi-delta">Avg. 91% match</span>
+            </div>
+            <div class="kpi-foot">
+              <span data-i18n="kpi2Foot">4 shortlisted ready to compare</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpi3Label">Upcoming Interviews</span>
+              <div class="kpi-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value">3</span>
+              <span class="kpi-delta crimson">Today 15:00 JST</span>
+            </div>
+            <div class="kpi-foot">
+              <span data-i18n="kpi3Foot">2 Candidate · 1 iTechJapan Sales</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpi4Label">Deployed Engineers</span>
+              <div class="kpi-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value">14</span>
+              <span class="kpi-delta neutral">96% utilization</span>
+            </div>
+            <div class="kpi-foot">
+              <span data-i18n="kpi4Foot">8 On-site Japan · 6 Bengaluru</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 3: 4P EaaS Portfolio Matrix -->
+        <section class="surface-card" aria-label="4P EaaS Portfolio">
+          <div class="section-head">
+            <div class="section-title-group">
+              <h2 data-i18n="matrixTitle">4P EaaS Portfolio</h2>
+              <p data-i18n="matrixSub">Click any requirement card to inspect its 6-step pipeline and AI-shortlisted engineers.</p>
+            </div>
+
+            <div class="filter-pills" role="tablist" aria-label="Filter 4P pillars">
+              <button type="button" class="filter-pill active" data-filter-pillar="all">
+                <span data-i18n="filterAll">All 4P</span> <span class="pill-num">12</span>
+              </button>
+              <button type="button" class="filter-pill" data-filter-pillar="people">
+                <span data-i18n="pillarPeople">People</span> <span class="pill-num">10</span>
+              </button>
+              <button type="button" class="filter-pill" data-filter-pillar="project">
+                <span data-i18n="pillarProject">Project</span> <span class="pill-num">1</span>
+              </button>
+              <button type="button" class="filter-pill" data-filter-pillar="product">
+                <span data-i18n="pillarProduct">Product</span> <span class="pill-num">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-filter-pillar="partner">
+                <span data-i18n="pillarPartner">Partner</span> <span class="pill-num">1</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="fourpGrid" class="fourp-grid">
+            <!-- Pillar 1: People -->
+            <div class="pillar-col" data-col-pillar="people">
+              <div class="pillar-col-head">
+                <div class="pillar-col-title">
+                  <span class="pillar-col-en">People</span>
+                  <span class="pillar-col-jp">ピープル</span>
+                </div>
+                <span class="pillar-total-badge">10</span>
+              </div>
+
+              <div class="submodel-box">
+                <div class="submodel-head">
+                  <span class="submodel-name">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    <span data-i18n="mHaken">Haken (派遣)</span>
+                  </span>
+                  <span class="submodel-count">10</span>
+                </div>
+
+                <div class="req-list">
+                  <button type="button" class="req-card" data-req-id="HK-2611-5" data-search="hk-2611-5 cad gd&t solidworks senior mechanical kawasaki">
+                    <div class="req-card-top">
+                      <span class="req-id">HK-2611-5</span>
+                      <span class="req-match-pill">2 Matches ★</span>
+                    </div>
+                    <div class="req-title">Senior CAD & GD&T Engineer</div>
+                    <div class="req-meta-row">
+                      <span>Step 3/6 · Profile Review</span>
+                      <div class="step-dots"><span class="step-dot done"></span><span class="step-dot done"></span><span class="step-dot current"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span></div>
+                    </div>
+                  </button>
+
+                  <button type="button" class="req-card" data-req-id="HK-2611-17" data-search="hk-2611-17 sw dev software embedded plc kawasaki">
+                    <div class="req-card-top">
+                      <span class="req-id">HK-2611-17</span>
+                      <span class="req-match-pill review">Reviewing</span>
+                    </div>
+                    <div class="req-title">SW Dev — Control Firmware</div>
+                    <div class="req-meta-row">
+                      <span>Step 2/6 · iTechJapan</span>
+                      <div class="step-dots"><span class="step-dot done"></span><span class="step-dot current"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span></div>
+                    </div>
+                  </button>
+
+                  <button type="button" class="req-card" data-req-id="HK-2611-16" data-search="hk-2611-16 ソフトウェア開発者 python django sql kawasaki">
+                    <div class="req-card-top">
+                      <span class="req-id">HK-2611-16</span>
+                      <span class="req-match-pill">1 Match</span>
+                    </div>
+                    <div class="req-title">ソフトウェア開発者 (Full-Stack)</div>
+                    <div class="req-meta-row">
+                      <span>Step 3/6 · Profile Review</span>
+                      <div class="step-dots"><span class="step-dot done"></span><span class="step-dot done"></span><span class="step-dot current"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span></div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="compact-sub-row">
+                <span data-i18n="mRecruit">Recruitment Partner</span>
+                <button type="button" class="submodel-start-btn" data-quick-create="Recruitment Partner">+ Start</button>
+              </div>
+            </div>
+
+            <!-- Pillar 2: Project -->
+            <div class="pillar-col" data-col-pillar="project">
+              <div class="pillar-col-head">
+                <div class="pillar-col-title">
+                  <span class="pillar-col-en">Project</span>
+                  <span class="pillar-col-jp">プロジェクト</span>
+                </div>
+                <span class="pillar-total-badge">1</span>
+              </div>
+
+              <div class="submodel-box">
+                <div class="submodel-head">
+                  <span class="submodel-name">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    <span data-i18n="mOutsourcing">Project Outsourcing</span>
+                  </span>
+                  <span class="submodel-count">1</span>
+                </div>
+
+                <div class="req-list">
+                  <button type="button" class="req-card" data-req-id="PR-2611-1" data-search="pr-2611-1 turbine control simulation react cad project outsourcing">
+                    <div class="req-card-top">
+                      <span class="req-id">PR-2611-1</span>
+                      <span class="req-match-pill review">Proposal Ready</span>
+                    </div>
+                    <div class="req-title">Turbine Control Telemetry UI</div>
+                    <div class="req-meta-row">
+                      <span>6 Months · Weekly Review</span>
+                      <div class="step-dots"><span class="step-dot done"></span><span class="step-dot done"></span><span class="step-dot current"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span></div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="compact-sub-row">
+                <span data-i18n="mTM">Time & Material</span>
+                <button type="button" class="submodel-start-btn" data-quick-create="Time & Material">+ Start</button>
+              </div>
+            </div>
+
+            <!-- Pillar 3: Product -->
+            <div class="pillar-col" data-col-pillar="product">
+              <div class="pillar-col-head">
+                <div class="pillar-col-title">
+                  <span class="pillar-col-en">Product</span>
+                  <span class="pillar-col-jp">プロダクト</span>
+                </div>
+                <span class="pillar-total-badge zero">0</span>
+              </div>
+
+              <div class="submodel-box" style="flex:1;justify-content:space-between;">
+                <div class="submodel-head">
+                  <span class="submodel-name">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+                    <span data-i18n="mAppDev">New App Dev</span>
+                  </span>
+                  <span class="submodel-count">0</span>
+                </div>
+
+                <div class="empty-submodel">
+                  <p style="margin:0 0 10px;" data-i18n="emptyProduct">Launch a dedicated industrial web, mobile, or SaaS PoC with iTechJapan product squads.</p>
+                  <button type="button" class="btn-outline" style="height:30px;font-size:11.5px;" data-quick-create="New App Dev">+ Start Product Brief</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pillar 4: Partner -->
+            <div class="pillar-col" data-col-pillar="partner">
+              <div class="pillar-col-head">
+                <div class="pillar-col-title">
+                  <span class="pillar-col-en">Partner</span>
+                  <span class="pillar-col-jp">パートナー</span>
+                </div>
+                <span class="pillar-total-badge">1</span>
+              </div>
+
+              <div class="submodel-box">
+                <div class="submodel-head">
+                  <span class="submodel-name">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+                    <span data-i18n="mAiImpl">AI Implementation</span>
+                  </span>
+                  <span class="submodel-count">1</span>
+                </div>
+
+                <div class="req-list">
+                  <button type="button" class="req-card" data-req-id="AI-2611-1" data-search="ai-2611-1 predictive maintenance vision ai partner">
+                    <div class="req-card-top">
+                      <span class="req-id">AI-2611-1</span>
+                      <span class="req-match-pill review">Scoping</span>
+                    </div>
+                    <div class="req-title">Predictive Defect Vision AI</div>
+                    <div class="req-meta-row">
+                      <span>Step 2/6 · iTechJapan</span>
+                      <div class="step-dots"><span class="step-dot done"></span><span class="step-dot current"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span></div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="compact-submodels">
+                <div class="compact-sub-row">
+                  <span data-i18n="mResearch">Research Partner</span>
+                  <button type="button" class="submodel-start-btn" data-quick-create="Research Partner">+ Start</button>
+                </div>
+                <div class="compact-sub-row">
+                  <span data-i18n="mTech">Technology Partner</span>
+                  <button type="button" class="submodel-start-btn" data-quick-create="Technology Partner">+ Start</button>
+                </div>
+                <div class="compact-sub-row">
+                  <span data-i18n="mSales">Sales & Distribution</span>
+                  <button type="button" class="submodel-start-btn" data-quick-create="Sales & Distribution">+ Start</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 4: 3-Column Operational Command Deck -->
+        <section class="command-grid">
+          <!-- Col 1: Upcoming Interviews & Sales Meetings -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3 data-i18n="schedTitle">Upcoming Interviews & Meetings</h3>
+              <div class="mini-tabs">
+                <button type="button" class="mini-tab active" data-sched-filter="all">All (3)</button>
+                <button type="button" class="mini-tab" data-sched-filter="candidate">Candidate</button>
+                <button type="button" class="mini-tab" data-sched-filter="sales">Sales</button>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <div class="schedule-item" data-sched-type="candidate">
+                <div class="date-tile today">
+                  <span class="date-mon">DEC</span>
+                  <span class="date-day">24</span>
+                </div>
+                <div class="schedule-info">
+                  <div class="schedule-title">Lokesh Kumar · Senior Rotating Equipment</div>
+                  <div class="schedule-sub">
+                    <span class="tag-pill candidate">90% Match</span>
+                    <span class="tz-mono">15:00 JST / 11:30 IST · HK-2611-5</span>
+                  </div>
+                </div>
+                <button type="button" class="btn-outline" style="height:30px;font-size:11.5px;" data-open-scorecard>7-Layer</button>
+              </div>
+
+              <div class="schedule-item" data-sched-type="candidate">
+                <div class="date-tile">
+                  <span class="date-mon">DEC</span>
+                  <span class="date-day">26</span>
+                </div>
+                <div class="schedule-info">
+                  <div class="schedule-title">J. Thavane · Manager Engineering & Drafting</div>
+                  <div class="schedule-sub">
+                    <span class="tag-pill candidate">92% Match</span>
+                    <span class="tz-mono">14:00 JST / 10:30 IST · HK-2611-5</span>
+                  </div>
+                </div>
+                <button type="button" class="btn-outline" style="height:30px;font-size:11.5px;" data-req-id="HK-2611-5">Details</button>
+              </div>
+
+              <div class="schedule-item" data-sched-type="sales">
+                <div class="date-tile">
+                  <span class="date-mon">DEC</span>
+                  <span class="date-day">28</span>
+                </div>
+                <div class="schedule-info">
+                  <div class="schedule-title">Q1 Delivery Sync — iTechJapan Kobe Desk</div>
+                  <div class="schedule-sub">
+                    <span class="tag-pill">Sales Team</span>
+                    <span class="tz-mono">10:30 JST · PR-2611-1 & AI-2611-1</span>
+                  </div>
+                </div>
+                <button type="button" class="btn-outline" style="height:30px;font-size:11.5px;" data-open-schedule="sales">Reschedule</button>
+              </div>
+            </div>
+
+            <div class="panel-footer">
+              <button type="button" class="btn-outline" data-open-schedule="candidate">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                <span data-i18n="btnSchedCandidate">Schedule Candidate Interview</span>
+              </button>
+              <button type="button" class="btn-outline" data-open-schedule="sales">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                <span data-i18n="btnSchedSales">Book Sales Meeting</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Col 2: Priority Actions Required -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3 data-i18n="actionsTitle">Priority Actions</h3>
+              <span id="actionPendingBadge" class="nav-badge crimson">4 pending</span>
+            </div>
+
+            <div class="panel-body">
+              <div class="action-item">
+                <div class="action-meta">
+                  <div class="action-code">HK-2611-5 · PEOPLE</div>
+                  <div class="action-title">Compare 2 Certified Profiles</div>
+                  <div class="action-sub">J. Thavane (92%) & Lokesh Kumar (90%)</div>
+                </div>
+                <button type="button" class="btn-action-sm" data-req-id="HK-2611-5">Review</button>
+              </div>
+
+              <div class="action-item">
+                <div class="action-meta">
+                  <div class="action-code">HK-2611-14 · PEOPLE</div>
+                  <div class="action-title">Schedule Technical Interview</div>
+                  <div class="action-sub">Harshitha · Software / SQL · Tokyo</div>
+                </div>
+                <button type="button" class="btn-action-sm" data-open-schedule="candidate">Schedule</button>
+              </div>
+
+              <div class="action-item" id="approveActionRow">
+                <div class="action-meta">
+                  <div class="action-code">PP-HK-1 · ENERGY DIV 1</div>
+                  <div class="action-title">Approve Project Engineer JD</div>
+                  <div class="action-sub">Submitted by Hasegawa Tatsuya</div>
+                </div>
+                <button type="button" id="approveJdBtn" class="btn-action-sm soft">Approve</button>
+              </div>
+
+              <div class="action-item">
+                <div class="action-meta">
+                  <div class="action-code">PR-2611-1 · PROJECT</div>
+                  <div class="action-title">Attach CAD Reference Folder</div>
+                  <div class="action-sub">Secure Upload Link required by iTechJapan</div>
+                </div>
+                <button type="button" class="btn-action-sm soft" data-toast-nav="Upload Link Vault">Upload</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Col 3: Donpisha AI Spotlight (Obsidian Accent Card) -->
+          <aside class="ai-spotlight-card" aria-label="Donpisha AI Certified Spotlight">
+            <div class="ai-badge-row">
+              <span class="ai-pill"><span class="ai-dot"></span>AI TOP MATCH</span>
+              <span class="score-chip">94 / 100</span>
+            </div>
+
+            <div class="spot-profile">
+              <div class="spot-avatar">LK</div>
+              <div>
+                <div class="spot-name">Lokesh Kumar</div>
+                <div class="spot-role">Sr. Rotating Equipment & CAD · 24 yrs · Bengaluru → Kawasaki</div>
+              </div>
+            </div>
+
+            <div class="layer-bars">
+              <div class="layer-row">
+                <div class="layer-meta"><span>Layer 1 · Core Engineering</span><strong>96%</strong></div>
+                <div class="layer-track"><div class="layer-fill" style="width:96%"></div></div>
+              </div>
+              <div class="layer-row">
+                <div class="layer-meta"><span>Layer 3 · CAD / Auxiliary Systems</span><strong>94%</strong></div>
+                <div class="layer-track"><div class="layer-fill" style="width:94%"></div></div>
+              </div>
+              <div class="layer-row">
+                <div class="layer-meta"><span>Layer 6 · Japan Enterprise Fit</span><strong>90%</strong></div>
+                <div class="layer-track"><div class="layer-fill emerald" style="width:90%"></div></div>
+              </div>
+            </div>
+
+            <div class="ai-tip-box" data-i18n="aiTip">
+              <strong>AI Pipeline Insight:</strong> 2 Gold-certified SolidWorks + GD&T engineers open up in Q1 — shortlist now to lock priority.
+            </div>
+
+            <button type="button" class="btn-ai-card" data-open-scorecard>
+              <span data-i18n="btnView7Layer">Inspect 7-Layer Scorecard</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </aside>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER: REQUIREMENT QUICK PREVIEW ==================== -->
+  <div id="reqDrawerBackdrop" class="overlay-backdrop drawer-mode" role="dialog" aria-modal="true" aria-labelledby="drawerReqTitle">
+    <div class="slide-drawer">
+      <div class="sheet-head">
+        <div>
+          <span id="drawerReqCode" class="req-id" style="color:var(--brand-crimson);">HK-2611-5 · PEOPLE / HAKEN</span>
+          <h3 id="drawerReqTitle">Senior CAD & GD&T Engineer</h3>
+          <p id="drawerReqOrg">Kawasaki · Energy Division 1 · Approver: Aota</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-overlay aria-label="Close drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;">6-Step EaaS Requirement Pipeline</div>
+          <div id="drawerStepper" class="stepper-6"></div>
+        </div>
+        <div id="drawerMeta" class="meta-grid"></div>
+        <div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:7px;">Primary Skills & Stack</div>
+          <div id="drawerSkills" class="skill-chips"></div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;">AI-Shortlisted Certified Profiles</div>
+          <div id="drawerCandidates" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-outline" data-close-overlay>Close</button>
+        <button type="button" class="btn-crimson" data-open-schedule="candidate">Schedule Interview</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AI REQUIREMENT ASSISTANT ==================== -->
+  <div id="aiModalBackdrop" class="overlay-backdrop center" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <div>
+          <h3 id="aiModalTitle">Donpisha AI — Requirement Assistant</h3>
+          <p>Paste a rough engineering brief in EN or JP and let Donpisha AI auto-structure your 4P requirement.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-overlay aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="field-group">
+          <label for="aiBriefInput">Engineering Need / Brief</label>
+          <textarea id="aiBriefInput" rows="3" class="field-control" placeholder="e.g., Need 2 senior SolidWorks + GD&T engineers for Kawasaki Energy Division 1 starting July 2027 for 18 months (English + Japanese)."></textarea>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="aiSampleBtn" class="btn-outline" style="height:30px;font-size:11.5px;">Insert Kawasaki CAD Sample</button>
+          <button type="button" id="aiExtractBtn" class="btn-crimson" style="height:30px;font-size:12px;">Analyze & Structure with AI</button>
+        </div>
+        <div id="aiOutputCard" class="ai-output-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="ai-pill"><span class="ai-dot"></span>EXTRACTED 4P SCHEMA · 98% CONFIDENCE</span>
+            <span class="score-chip">3 Instant Matches</span>
+          </div>
+          <div class="ai-extracted-grid">
+            <div class="ai-extracted-cell"><small>4P CATEGORY / MODEL</small>People → Haken (派遣)</div>
+            <div class="ai-extracted-cell"><small>HEADCOUNT & DURATION</small>2 Engineers · 18 Months</div>
+            <div class="ai-extracted-cell"><small>PRIMARY SKILLS</small>SolidWorks, AutoCAD, GD&T</div>
+            <div class="ai-extracted-cell"><small>LANGUAGE & START</small>EN + JP · July 2027</div>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-outline" data-close-overlay>Cancel</button>
+        <button type="button" id="aiSaveDraftBtn" class="btn-crimson">Create Requirement Draft</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SCHEDULE INTERVIEW / SALES ==================== -->
+  <div id="scheduleModalBackdrop" class="overlay-backdrop center" role="dialog" aria-modal="true" aria-labelledby="schedModalTitle">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <div>
+          <h3 id="schedModalTitle">Schedule Interview</h3>
+          <p id="schedModalSub">Dual-timezone booking (JST / IST) synced with iTechJapan coordinators.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-overlay aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="scheduleForm" class="sheet-body">
+        <div class="field-group">
+          <label for="schedReqSelect">Linked Requirement</label>
+          <select id="schedReqSelect" class="field-control">
+            <option>HK-2611-5 — Senior CAD & GD&T Engineer</option>
+            <option>HK-2611-16 — ソフトウェア開発者 (Full-Stack)</option>
+            <option>PR-2611-1 — Turbine Control Telemetry UI</option>
+            <option>AI-2611-1 — Predictive Defect Vision AI</option>
+          </select>
+        </div>
+        <div class="meta-grid">
+          <div class="field-group">
+            <label for="schedDate">Preferred Date</label>
+            <input type="date" id="schedDate" class="field-control" value="2026-12-29" required />
+          </div>
+          <div class="field-group">
+            <label for="schedTime">Time Slot (JST)</label>
+            <select id="schedTime" class="field-control">
+              <option>11:00 JST (07:30 IST) · 45 min</option>
+              <option selected>15:00 JST (11:30 IST) · 60 min</option>
+              <option>17:00 JST (13:30 IST) · 60 min</option>
+            </select>
+          </div>
+        </div>
+        <div class="sheet-foot" style="margin:6px -22px -18px;">
+          <button type="button" class="btn-outline" data-close-overlay>Cancel</button>
+          <button type="submit" class="btn-crimson">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 7-LAYER CERTIFIED SCORECARD ==================== -->
+  <div id="scorecardModalBackdrop" class="overlay-backdrop center" role="dialog" aria-modal="true" aria-labelledby="scoreModalTitle">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <div>
+          <h3 id="scoreModalTitle">7-Layer Certified Assessment — Lokesh Kumar</h3>
+          <p>Gold Certified (94/100) · Senior Rotating Equipment / Project Engineer · 24 yrs · Bengaluru</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-overlay aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" style="gap:10px;">
+        <div id="sevenLayersList" style="display:flex;flex-direction:column;gap:9px;"></div>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-outline" data-close-overlay>Close</button>
+        <button type="button" class="btn-crimson" data-open-schedule="candidate">Book Interview with Lokesh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastMessage">Done</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Mock Requirement Data (Grounded in Real Kawasaki POC Records)
+    // =========================================================================
+    const REQUIREMENTS = {
+      'HK-2611-5': {
+        code: 'HK-2611-5 · PEOPLE / HAKEN',
+        title: 'Senior CAD & GD&T Engineer',
+        org: 'Kawasaki · Energy Division 1 · Approver: Aota',
+        step: 3,
+        meta: [
+          { label: 'Model', val: 'Haken (派遣)' },
+          { label: 'Headcount', val: '2 Engineers' },
+          { label: 'Duration', val: '18 Months' },
+          { label: 'Language', val: 'Japanese & English' }
+        ],
+        skills: ['SolidWorks', 'AutoCAD', 'Creo', 'GD&T', 'Rotating Equipment'],
+        candidates: [
+          { name: 'J. Thavane', role: 'Manager Engineering & Drafting · 12 yrs', match: '92% Match' },
+          { name: 'Lokesh Kumar', role: 'Sr. Rotating Equipment · 24 yrs · Bengaluru', match: '90% Match' }
+        ]
+      },
+      'HK-2611-17': {
+        code: 'HK-2611-17 · PEOPLE / HAKEN',
+        title: 'SW Dev — Control Firmware',
+        org: 'Kawasaki · Electrical Control Division · Approver: Aota',
+        step: 2,
+        meta: [
+          { label: 'Model', val: 'Haken (派遣)' },
+          { label: 'Headcount', val: '3 Engineers' },
+          { label: 'Duration', val: '12 Months' },
+          { label: 'Start Date', val: '2027/07/01' }
+        ],
+        skills: ['Siemens PLC', 'Mitsubishi PLC', 'C++', 'FANUC'],
+        candidates: []
+      },
+      'HK-2611-16': {
+        code: 'HK-2611-16 · PEOPLE / HAKEN',
+        title: 'ソフトウェア開発者 (Full-Stack)',
+        org: 'Kawasaki · Engineering Section 2 · Approver: Aota',
+        step: 3,
+        meta: [
+          { label: 'Model', val: 'Haken (派遣)' },
+          { label: 'Headcount', val: '1 Engineer' },
+          { label: 'Duration', val: '12 Months' },
+          { label: 'Start Date', val: '2027/07/07' }
+        ],
+        skills: ['Python', 'Django', 'SQL', 'React', 'Japanese N2'],
+        candidates: [
+          { name: 'Harshitha', role: 'Software Engineer · 10 yrs · Tokyo', match: '90% Match' }
+        ]
+      },
+      'PR-2611-1': {
+        code: 'PR-2611-1 · PROJECT / OUTSOURCING',
+        title: 'Turbine Control Telemetry UI',
+        org: 'Kawasaki · Energy Division 1 · Approver: Aota',
+        step: 3,
+        meta: [
+          { label: 'Model', val: 'Project Outsourcing' },
+          { label: 'Estimated Effort', val: 'Medium' },
+          { label: 'Duration', val: '6 Months' },
+          { label: 'Review Cadence', val: 'Weekly' }
+        ],
+        skills: ['React', 'TypeScript', 'CAD Viewer', 'Test Results'],
+        candidates: [
+          { name: 'iTechJapan Delivery Squad B', role: '4-member Kobe + Bengaluru Team', match: 'Proposal Ready' }
+        ]
+      },
+      'AI-2611-1': {
+        code: 'AI-2611-1 · PARTNER / AI IMPLEMENTATION',
+        title: 'Predictive Defect Vision AI',
+        org: 'Kawasaki · Electrical Control Division · Approver: Aota',
+        step: 2,
+        meta: [
+          { label: 'Model', val: 'AI Implementation' },
+          { label: 'Work Mode', val: 'Hybrid (Kobe + Remote)' },
+          { label: 'Duration', val: '9 Months' },
+          { label: 'Stage', val: 'iTechJapan Scoping' }
+        ],
+        skills: ['Computer Vision', 'PyTorch', 'Edge Inference', 'Industrial QA'],
+        candidates: []
+      }
+    };
+
+    const STEP_LABELS = [
+      '1. Submitted',
+      '2. iTechJapan Review',
+      '3. Profile / Proposal',
+      '4. Interview',
+      '5. Contract',
+      '6. Deployed'
+    ];
+
+    const SEVEN_LAYERS = [
+      { name: 'Layer 1 · Core Engineering Fundamentals', score: 96 },
+      { name: 'Layer 2 · Hands-on Problem Solving', score: 95 },
+      { name: 'Layer 3 · CAD / Auxiliary Systems Depth', score: 94 },
+      { name: 'Layer 4 · Industrial QA & Safety Standards', score: 93 },
+      { name: 'Layer 5 · Project Delivery Track Record', score: 95 },
+      { name: 'Layer 6 · Japan Enterprise & Cultural Fit', score: 90 },
+      { name: 'Layer 7 · Bilingual Technical Communication', score: 89 }
+    ];
+
+    // =========================================================================
+    // Bilingual EN / JP Dictionary
+    // =========================================================================
+    const I18N = {
+      en: {
+        pageTitle: 'Dashboard',
+        tenantSub: 'Energy & Control Div.',
+        navSecWorkspace: 'Workspace',
+        navDashboard: 'Dashboard',
+        navCertified: 'Certified Profiles',
+        navRequirements: 'My Requirements',
+        navSecOps: 'Operations',
+        navInterviews: 'My Interviews',
+        navResources: 'My Resources',
+        navReports: 'My Reports',
+        navUpload: 'Upload Link',
+        navSecOrg: 'Organization',
+        navOrg: 'Organization',
+        navAbout: 'About Donpisha',
+        deskText: 'Dedicated iTechJapan delivery lead online for Kawasaki.',
+        deskBtn: 'Book 15-min Sales Sync',
+        searchPlaceholder: 'Filter requirements, ID, skills...',
+        notifTitle: 'Notifications (3)',
+        markRead: 'Mark all read',
+        menuProfile: 'Account Profile',
+        menuCreateUser: 'Invite Org Member',
+        menuLogout: 'Sign out',
+        welcomeHeading: 'Good evening, Aota',
+        welcomeSub: '12 active requirements across 4P EaaS models · 4 items awaiting Client Approver action.',
+        btnAiAssist: 'AI Requirement Assistant',
+        btnNewReq: 'Add New Requirement',
+        kpi1Label: 'Active Requirements',
+        kpi2Label: 'AI-Matched Profiles',
+        kpi2Foot: '4 shortlisted ready to compare',
+        kpi3Label: 'Upcoming Interviews',
+        kpi3Foot: '2 Candidate · 1 iTechJapan Sales',
+        kpi4Label: 'Deployed Engineers',
+        kpi4Foot: '8 On-site Japan · 6 Bengaluru',
+        matrixTitle: '4P EaaS Portfolio',
+        matrixSub: 'Click any requirement card to inspect its 6-step pipeline and AI-shortlisted engineers.',
+        filterAll: 'All 4P',
+        pillarPeople: 'People',
+        pillarProject: 'Project',
+        pillarProduct: 'Product',
+        pillarPartner: 'Partner',
+        mHaken: 'Haken (派遣)',
+        mRecruit: 'Recruitment Partner',
+        mOutsourcing: 'Project Outsourcing',
+        mTM: 'Time & Material',
+        mAppDev: 'New App Dev',
+        emptyProduct: 'Launch a dedicated industrial web, mobile, or SaaS PoC with iTechJapan product squads.',
+        mAiImpl: 'AI Implementation',
+        mResearch: 'Research Partner',
+        mTech: 'Technology Partner',
+        mSales: 'Sales & Distribution',
+        schedTitle: 'Upcoming Interviews & Meetings',
+        btnSchedCandidate: 'Schedule Candidate Interview',
+        btnSchedSales: 'Book Sales Meeting',
+        actionsTitle: 'Priority Actions',
+        aiTip: '<strong>AI Pipeline Insight:</strong> 2 Gold-certified SolidWorks + GD&T engineers open up in Q1 — shortlist now to lock priority.',
+        btnView7Layer: 'Inspect 7-Layer Scorecard'
+      },
+      ja: {
+        pageTitle: 'ダッシュボード',
+        tenantSub: 'エネルギー・電気制御事業部',
+        navSecWorkspace: 'ワークスペース',
+        navDashboard: 'ダッシュボード',
+        navCertified: '認定人材',
+        navRequirements: '案件管理',
+        navSecOps: '運用・デリバリー',
+        navInterviews: '面談管理',
+        navResources: 'リソース管理',
+        navReports: 'レポート',
+        navUpload: 'アップロードリンク',
+        navSecOrg: '組織・ガイド',
+        navOrg: '組織管理',
+        navAbout: 'ドンピシャについて',
+        deskText: 'Kawasaki専任のiTechJapan担当がオンラインです。',
+        deskBtn: '営業担当と15分相談',
+        searchPlaceholder: '案件ID・タイトル・スキルで検索...',
+        notifTitle: '通知 (3件)',
+        markRead: 'すべて既読',
+        menuProfile: 'アカウント設定',
+        menuCreateUser: '組織メンバー招待',
+        menuLogout: 'ログアウト',
+        welcomeHeading: 'おかえりなさい、Aota様',
+        welcomeSub: '4P EaaSモデル全体で12件の案件が進行中 · 4件の承認者アクションがあります。',
+        btnAiAssist: 'AI 要件アシスタント',
+        btnNewReq: '新規案件を登録',
+        kpi1Label: '進行中の案件',
+        kpi2Label: 'AI マッチ認定人材',
+        kpi2Foot: '4名が比較・評価待ち',
+        kpi3Label: '予定されている面談',
+        kpi3Foot: '候補者 2件 · 営業定例 1件',
+        kpi4Label: '稼働中エンジニア',
+        kpi4Foot: '日本常駐 8名 · バンガロール 6名',
+        matrixTitle: '4P EaaS 案件ポートフォリオ',
+        matrixSub: '案件カードをクリックすると6ステップ進捗とAI推薦人材を確認できます。',
+        filterAll: 'すべて',
+        pillarPeople: 'ピープル',
+        pillarProject: 'プロジェクト',
+        pillarProduct: 'プロダクト',
+        pillarPartner: 'パートナー',
+        mHaken: '派遣 (Haken)',
+        mRecruit: '採用パートナー',
+        mOutsourcing: '業務委託',
+        mTM: '準委任（時間単価）',
+        mAppDev: '新規アプリケーション開発',
+        emptyProduct: 'PoCから本格SaaSまで、iTechJapanのプロダクト開発チームと立ち上げます。',
+        mAiImpl: 'AI導入支援',
+        mResearch: '研究開発パートナー',
+        mTech: '技術パートナー',
+        mSales: '販売パートナー',
+        schedTitle: '今後の面談・ミーティング',
+        btnSchedCandidate: '候補者面談を予約',
+        btnSchedSales: '営業打ち合わせを予約',
+        actionsTitle: '要対応アクション',
+        aiTip: '<strong>AI パイプライン提案:</strong> Q1にSolidWorks・GD&TのGold認定人材2名が稼働可能になります。',
+        btnView7Layer: '7層評価スコアカードを見る'
+      }
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    // Language Switch
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.innerHTML = dict[k];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const k = el.getAttribute('data-i18n-placeholder');
+        if (dict[k]) el.placeholder = dict[k];
+      });
+      document.querySelectorAll('.lang-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.lang === lang);
+      });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => setLang(b.dataset.lang));
+    });
+
+    // Sidebar Collapse, Mobile Drawer & Accordion
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+    document.getElementById('collapseSidebarBtn').addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      sidebar.classList.add('mobile-open');
+      sidebarBackdrop.classList.add('open');
+    });
+
+    sidebarBackdrop.addEventListener('click', () => {
+      sidebar.classList.remove('mobile-open');
+      sidebarBackdrop.classList.remove('open');
+    });
+
+    document.getElementById('reqAccordionBtn').addEventListener('click', () => {
+      document.getElementById('reqAccordion').classList.toggle('open');
+    });
+
+    // Popovers (Notifications & Profile)
+    const notifDropdown = document.getElementById('notifDropdown');
+    const profileDropdown = document.getElementById('profileDropdown');
+
+    document.getElementById('notifBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.remove('open');
+      notifDropdown.classList.toggle('open');
+    });
+
+    document.getElementById('profileBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      notifDropdown.classList.remove('open');
+      profileDropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', () => {
+      notifDropdown.classList.remove('open');
+      profileDropdown.classList.remove('open');
+    });
+
+    document.getElementById('markReadBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.notif-item.unread').forEach((n) => n.classList.remove('unread'));
+      document.getElementById('notifDot').classList.add('hidden');
+      document.getElementById('notifHeading').textContent = document.documentElement.lang === 'ja' ? '通知 (0件)' : 'Notifications (0)';
+      showToast('All notifications marked as read');
+    });
+
+    // 4P Portfolio Pillar Filtering
+    function filterPillar(pillar) {
+      document.querySelectorAll('.filter-pill').forEach((p) => {
+        p.classList.toggle('active', p.dataset.filterPillar === pillar);
+      });
+      const grid = document.getElementById('fourpGrid');
+      grid.classList.toggle('single-focus', pillar !== 'all');
+      document.querySelectorAll('.pillar-col').forEach((col) => {
+        const show = pillar === 'all' || col.dataset.colPillar === pillar;
+        col.classList.toggle('hidden-col', !show);
+      });
+    }
+
+    document.querySelectorAll('.filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => filterPillar(btn.dataset.filterPillar));
+    });
+
+    document.querySelectorAll('[data-jump-pillar]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterPillar(btn.dataset.jumpPillar);
+        document.getElementById('fourpGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+
+    // Global Live Search Filtering
+    const searchInput = document.getElementById('globalSearchInput');
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.req-card').forEach((card) => {
+        const hay = (card.dataset.search || card.textContent).toLowerCase();
+        card.classList.toggle('hidden-search', q.length > 0 && !hay.includes(q));
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        searchInput.focus();
+      }
+      if (e.key === 'Escape') closeAllOverlays();
+    });
+
+    // Interview Filter Tabs
+    document.querySelectorAll('.mini-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const type = tab.dataset.schedFilter;
+        document.querySelectorAll('.mini-tab').forEach((t) => t.classList.toggle('active', t === tab));
+        document.querySelectorAll('.schedule-item').forEach((item) => {
+          item.classList.toggle('hidden-tab', type !== 'all' && item.dataset.schedType !== type);
+        });
+      });
+    });
+
+    // Interactive Approve JD Action
+    let pendingActions = 4;
+    document.getElementById('approveJdBtn').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      if (btn.classList.contains('done')) return;
+      btn.classList.remove('soft');
+      btn.classList.add('done');
+      btn.textContent = 'Approved ✓';
+      document.getElementById('approveActionRow').classList.add('resolved');
+      pendingActions = Math.max(0, pendingActions - 1);
+      document.getElementById('actionPendingBadge').textContent = `${pendingActions} pending`;
+      showToast('Approved PP-HK-1 JD — forwarded to iTechJapan Review (Step 2)');
+    });
+
+    // Overlay Helpers
+    function closeAllOverlays() {
+      document.querySelectorAll('.overlay-backdrop.open').forEach((o) => o.classList.remove('open'));
+    }
+
+    document.querySelectorAll('[data-close-overlay]').forEach((btn) => {
+      btn.addEventListener('click', closeAllOverlays);
+    });
+
+    document.querySelectorAll('.overlay-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeAllOverlays();
+      });
+    });
+
+    // Requirement Quick-Preview Slide-Over Drawer
+    function openReqDrawer(reqId) {
+      const r = REQUIREMENTS[reqId];
+      if (!r) return;
+      closeAllOverlays();
+      document.getElementById('drawerReqCode').textContent = r.code;
+      document.getElementById('drawerReqTitle').textContent = r.title;
+      document.getElementById('drawerReqOrg').textContent = r.org;
+
+      document.getElementById('drawerStepper').innerHTML = STEP_LABELS.map((label, idx) => {
+        const num = idx + 1;
+        const cls = num < r.step ? 'done' : num === r.step ? 'current' : '';
+        const status = num < r.step ? 'Completed' : num === r.step ? 'In Progress' : 'Upcoming';
+        return `<div class="step-box ${cls}"><strong>${label}</strong><span>${status}</span></div>`;
+      }).join('');
+
+      document.getElementById('drawerMeta').innerHTML = r.meta
+        .map((m) => `<div class="meta-cell"><label>${m.label}</label><div>${m.val}</div></div>`)
+        .join('');
+
+      document.getElementById('drawerSkills').innerHTML = r.skills
+        .map((s) => `<span class="skill-chip">${s}</span>`)
+        .join('');
+
+      const candEl = document.getElementById('drawerCandidates');
+      candEl.innerHTML = r.candidates.length
+        ? r.candidates
+            .map(
+              (c) => `
+            <div class="action-item">
+              <div class="action-meta">
+                <div class="action-title">${c.name}</div>
+                <div class="action-sub">${c.role}</div>
+              </div>
+              <span class="req-match-pill">${c.match}</span>
+            </div>`
+            )
+            .join('')
+        : `<div class="empty-submodel">iTechJapan delivery team is currently screening 7-layer certified profiles for this requirement.</div>`;
+
+      document.getElementById('reqDrawerBackdrop').classList.add('open');
+    }
+
+    document.querySelectorAll('[data-req-id]').forEach((el) => {
+      el.addEventListener('click', () => openReqDrawer(el.dataset.reqId));
+    });
+
+    // AI Requirement Assistant Modal
+    const aiOutputCard = document.getElementById('aiOutputCard');
+    const aiBriefInput = document.getElementById('aiBriefInput');
+
+    document.getElementById('openAiAssistBtn').addEventListener('click', () => {
+      closeAllOverlays();
+      aiOutputCard.classList.remove('show');
+      document.getElementById('aiModalBackdrop').classList.add('open');
+    });
+
+    document.getElementById('aiSampleBtn').addEventListener('click', () => {
+      aiBriefInput.value = 'Need 2 senior SolidWorks + GD&T mechanical engineers for Kawasaki Energy Division 1 starting July 2027 for 18 months (English + Japanese).';
+    });
+
+    document.getElementById('aiExtractBtn').addEventListener('click', () => {
+      if (!aiBriefInput.value.trim()) {
+        aiBriefInput.value = 'Need 2 senior SolidWorks + GD&T mechanical engineers for Kawasaki Energy Division 1 starting July 2027 for 18 months (English + Japanese).';
+      }
+      aiOutputCard.classList.add('show');
+      showToast('Donpisha AI extracted 4P schema & identified 3 matching certified profiles');
+    });
+
+    document.getElementById('aiSaveDraftBtn').addEventListener('click', () => {
+      closeAllOverlays();
+      showToast('Draft requirement HK-2611-18 created — ready to review in My Requirements');
+    });
+
+    // Schedule Interview / Sales Modal
+    function openScheduleModal(mode) {
+      closeAllOverlays();
+      document.getElementById('schedModalTitle').textContent =
+        mode === 'sales' ? 'Book iTechJapan Sales Sync' : 'Schedule Candidate Interview';
+      document.getElementById('scheduleModalBackdrop').classList.add('open');
+    }
+
+    document.querySelectorAll('[data-open-schedule]').forEach((btn) => {
+      btn.addEventListener('click', () => openScheduleModal(btn.dataset.openSchedule));
+    });
+
+    document.getElementById('bookSalesDeskBtn').addEventListener('click', () => openScheduleModal('sales'));
+
+    document.getElementById('scheduleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      closeAllOverlays();
+      showToast('Meeting request confirmed — calendar invite sent (JST / IST)');
+    });
+
+    // 7-Layer Certified Scorecard Modal
+    document.getElementById('sevenLayersList').innerHTML = SEVEN_LAYERS.map(
+      (l) => `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:4px;">
+          <span>${l.name}</span>
+          <span style="font-family:var(--font-mono);color:var(--brand-crimson);">${l.score}/100</span>
+        </div>
+        <div style="height:6px;border-radius:99px;background:var(--surface-subtle);overflow:hidden;">
+          <div style="height:100%;width:${l.score}%;border-radius:99px;background:linear-gradient(90deg,#D62828,#EF4444);"></div>
+        </div>
+      </div>`
+    ).join('');
+
+    document.querySelectorAll('[data-open-scorecard]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeAllOverlays();
+        document.getElementById('scorecardModalBackdrop').classList.add('open');
+      });
+    });
+
+    // Quick-create & Unbuilt-page Preview Toasts
+    document.getElementById('openCreateReqBtn').addEventListener('click', () => {
+      showToast('Opening Add New Requirement flow (next mockup screen!)');
+    });
+
+    document.querySelectorAll('[data-quick-create]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        showToast(`Starting new ${btn.dataset.quickCreate} requirement draft...`);
+      });
+    });
+
+    document.querySelectorAll('[data-toast-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        showToast(`${btn.dataset.toastNav} — ready to design as the next mockup screen`);
+      });
+    });
+  </script>
+</body>
+</html>

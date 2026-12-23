@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Donpisha AI (ドンピシャ AI) — Design System Tokens v2.0
+   Precision Japanese Enterprise EaaS Platform (iTechJapan co., Ltd.)
+   ========================================================================== */
+
+:root {
+  /* Brand — Kobe Crimson */
+  --brand-crimson: #D62828;
+  --brand-crimson-hover: #B91C1C;
+  --brand-crimson-deep: #8F1515;
+  --brand-crimson-glow: rgba(214, 40, 40, 0.16);
+  --brand-crimson-soft: #FEF2F2;
+  --brand-crimson-tint: #FDE8E8;
+  --brand-crimson-border: rgba(214, 40, 40, 0.24);
+
+  /* Surfaces — Warm Architectural Stone & Alabaster */
+  --surface-canvas: #F6F4EF;
+  --surface-chrome: #FAF9F6;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F2EFE9;
+  --surface-hover: #ECE8DF;
+
+  /* Editorial Dark — Precision Graphite / Obsidian */
+  --surface-obsidian: #0D1218;
+  --surface-obsidian-2: #141B24;
+  --surface-obsidian-3: #1C2530;
+
+  /* Ink / Text */
+  --ink-primary: #111820;
+  --ink-secondary: #4A5562;
+  --ink-muted: #7B8694;
+  --ink-faint: #A3ADB8;
+  --ink-on-dark: #F8FAFC;
+  --ink-on-dark-muted: rgba(248, 250, 252, 0.70);
+  --ink-on-dark-faint: rgba(248, 250, 252, 0.48);
+
+  /* Borders */
+  --border-subtle: #E6E2D9;
+  --border-default: #D8D3C8;
+  --border-strong: #C4BEB1;
+  --border-dark-glass: rgba(255, 255, 255, 0.11);
+
+  /* Semantic Status */
+  --status-success: #0F8A5F;
+  --status-success-bg: #ECFDF5;
+  --status-warning: #C27803;
+  --status-warning-bg: #FFFBEB;
+  --status-info: #1D4ED8;
+  --status-info-bg: #EFF6FF;
+  --status-danger: #DC2626;
+  --status-danger-bg: #FEF2F2;
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(17, 24, 32, 0.04);
+  --shadow-sm: 0 2px 6px rgba(17, 24, 32, 0.05), 0 1px 2px rgba(17, 24, 32, 0.03);
+  --shadow-md: 0 10px 28px -8px rgba(17, 24, 32, 0.09), 0 2px 8px rgba(17, 24, 32, 0.04);
+  --shadow-lg: 0 24px 48px -16px rgba(17, 24, 32, 0.18), 0 8px 18px rgba(17, 24, 32, 0.06);
+  --shadow-crimson: 0 8px 20px -6px rgba(214, 40, 40, 0.42);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 150ms var(--ease-out);
+  --t-base: 240ms var(--ease-out);
+  --t-slow: 400ms var(--ease-out);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background: var(--surface-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-crimson);
+  outline-offset: 2px;
+}
