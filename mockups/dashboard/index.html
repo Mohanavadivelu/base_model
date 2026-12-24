@@ -1302,11 +1302,11 @@
             <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="nav-submenu">
-            <button type="button" class="nav-subitem" data-jump-pillar="people" title="People (10)">
+            <a href="../people/" class="nav-subitem" title="People (10)">
               <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
               <span class="nav-sub-label" data-i18n="pillarPeople">People</span>
               <span class="nav-sub-count">10</span>
-            </button>
+            </a>
             <button type="button" class="nav-subitem" data-jump-pillar="project" title="Project (1)">
               <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
               <span class="nav-sub-label" data-i18n="pillarProject">Project</span>
@@ -1478,10 +1478,10 @@
               <svg class="ai-spark-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
               <span data-i18n="btnAiAssist">AI Requirement Assistant</span>
             </button>
-            <button type="button" id="openCreateReqBtn" class="btn-crimson">
+            <a href="../people/create.html" id="openCreateReqBtn" class="btn-crimson" style="text-decoration:none;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
               <span data-i18n="btnNewReq">Add New Requirement</span>
-            </button>
+            </a>
           </div>
         </section>
 
@@ -1956,6 +1956,7 @@
       </div>
       <div class="sheet-foot">
         <button type="button" class="btn-outline" data-close-overlay>Close</button>
+        <a href="../people/detail.html?id=HK-2611-5&step=3" class="btn-obsidian" style="text-decoration:none;">Full 6-Step Workspace →</a>
         <button type="button" class="btn-crimson" data-open-schedule="candidate">Schedule Interview</button>
       </div>
     </div>
@@ -2578,10 +2579,6 @@
     });
 
     // Quick-create & Unbuilt-page Preview Toasts
-    document.getElementById('openCreateReqBtn').addEventListener('click', () => {
-      showToast('Opening Add New Requirement flow (next mockup screen!)');
-    });
-
     document.querySelectorAll('[data-quick-create]').forEach((btn) => {
       btn.addEventListener('click', () => {
         showToast(`Starting new ${btn.dataset.quickCreate} requirement draft...`);

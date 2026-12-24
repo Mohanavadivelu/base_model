@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HK-2611-5 · People 6-Step Workspace — Donpisha AI</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23111820'/%3E%3Cpath d='M10 10H20.5C26.85 10 31 14.1 31 20C31 25.9 26.85 30 20.5 30H10V25.2H20.1C23.8 25.2 26 23.15 26 20C26 16.85 23.8 14.8 20.1 14.8H10V10Z' fill='%23FFF'/%3E%3Cpath d='M10 14.5L18.5 20L10 25.5V14.5Z' fill='%23D62828'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/app-shell.css" />
+  <style>
+    .page-content {
+      padding: 24px 28px 44px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .nav-subitem.active-sub {
+      background: var(--brand-crimson-soft);
+      color: var(--brand-crimson);
+      font-weight: 700;
+    }
+
+    .nav-subitem.active-sub svg.sub-icon { color: var(--brand-crimson); opacity: 1; }
+
+    /* Header Bar */
+    .detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .back-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .back-link:hover {
+      border-color: var(--brand-crimson);
+      color: var(--brand-crimson);
+    }
+
+    .req-badge-mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--brand-crimson-soft);
+      color: var(--brand-crimson);
+    }
+
+    .detail-title {
+      margin: 0 0 4px;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .detail-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== INTERACTIVE 6-STEP PIPELINE STEPPER ==================== */
+    .stepper-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .stepper-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stepper-top h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .stepper-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .stepper-track {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .step-node {
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-chrome);
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all var(--t-fast);
+    }
+
+    .step-node:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-card);
+      transform: translateY(-1px);
+    }
+
+    .step-node.done {
+      border-color: rgba(15, 138, 95, 0.28);
+      background: #F4FBF8;
+    }
+
+    .step-node.viewing {
+      border-color: var(--brand-crimson);
+      background: var(--brand-crimson-soft);
+      box-shadow: 0 0 0 3px var(--brand-crimson-glow);
+    }
+
+    .step-node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .step-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      background: var(--surface-hover);
+      color: var(--ink-secondary);
+    }
+
+    .step-node.done .step-circle {
+      background: var(--status-success);
+      color: #fff;
+    }
+
+    .step-node.viewing .step-circle {
+      background: var(--brand-crimson);
+      color: #fff;
+    }
+
+    .step-owner {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .step-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .step-status {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .step-node.done .step-status { color: var(--status-success); }
+    .step-node.viewing .step-status { color: var(--brand-crimson); }
+
+    /* ==================== MAIN 2-COLUMN WORKSPACE ==================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stage-panel {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .stage-head {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stage-head h3 {
+      margin: 0 0 3px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .stage-head p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .stage-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stage-pane {
+      display: none;
+    }
+
+    .stage-pane.active {
+      display: block;
+    }
+
+    /* Candidate Shortlist Cards (Step 3) */
+    .cand-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .cand-card {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-chrome);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all var(--t-fast);
+    }
+
+    .cand-card:hover {
+      background: var(--surface-card);
+      border-color: var(--border-strong);
+    }
+
+    .cand-card.selected {
+      background: var(--surface-card);
+      border-color: var(--brand-crimson);
+      box-shadow: 0 0 0 3px var(--brand-crimson-glow);
+    }
+
+    .cand-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cand-ident {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cand-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface-obsidian);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .cand-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .cand-role {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      line-height: 1.3;
+    }
+
+    .cand-check {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand-crimson);
+      cursor: pointer;
+    }
+
+    .cert-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .match-score {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--brand-crimson);
+      white-space: nowrap;
+    }
+
+    .cert-tier {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: #FEF3C7;
+      color: #B45309;
+      white-space: nowrap;
+    }
+
+    .cert-tier.silver {
+      background: var(--surface-hover);
+      color: var(--ink-secondary);
+    }
+
+    .cand-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .cand-meta small {
+      display: block;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .cand-meta strong {
+      color: var(--ink-primary);
+    }
+
+    .cand-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .skill-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .cand-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      padding-top: 8px;
+      margin-top: auto;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Step 4 Interview Cards & Step 5 Checklist */
+    .timeline-box {
+      padding: 15px 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-chrome);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .checklist-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-chrome);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .checklist-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .checklist-left input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--status-success);
+    }
+
+    /* Right Sidebar Spec Card */
+    .spec-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .spec-card h3 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--surface-subtle);
+    }
+
+    .spec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .spec-row span { color: var(--ink-muted); }
+    .spec-row strong { color: var(--ink-primary); text-align: right; }
+
+    .jd-file-btn {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: var(--surface-chrome);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+
+    .jd-file-btn:hover {
+      border-color: var(--brand-crimson);
+      background: var(--brand-crimson-soft);
+    }
+
+    /* ==================== MODALS & DRAWERS ==================== */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 18, 24, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      z-index: 60;
+    }
+
+    .overlay-backdrop.open { display: flex; }
+    .overlay-backdrop.center { align-items: center; justify-content: center; padding: 20px; }
+    .overlay-backdrop.drawer-mode { justify-content: flex-end; }
+
+    .modal-wide {
+      width: min(860px, 100%);
+      max-height: 90vh;
+      background: var(--surface-card);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .slide-drawer {
+      width: min(540px, 100vw);
+      height: 100vh;
+      background: var(--surface-card);
+      border-left: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sheet-head {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--surface-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sheet-head.obsidian {
+      background: var(--surface-obsidian);
+      color: #fff;
+      border-bottom-color: rgba(255, 255, 255, 0.10);
+    }
+
+    .sheet-head h3 { margin: 0 0 3px; font-size: 16.5px; font-weight: 700; }
+    .sheet-head p { margin: 0; font-size: 12.5px; color: var(--ink-secondary); }
+    .sheet-head.obsidian p { color: var(--ink-on-dark-muted); }
+
+    .sheet-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sheet-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--surface-subtle);
+      background: var(--surface-chrome);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* 7-Layer Side-by-Side Compare Grid */
+    .compare-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .compare-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-chrome);
+    }
+
+    .layer-compare-row {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .layer-dual-bars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .bar-track {
+      height: 7px;
+      border-radius: 99px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .bar-fill-a { height: 100%; background: var(--brand-crimson); border-radius: 99px; }
+    .bar-fill-b { height: 100%; background: var(--surface-obsidian); border-radius: 99px; }
+
+    /* Mock JD PDF Viewer Sheet */
+    .pdf-paper {
+      background: #fff;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink-primary);
+    }
+
+    @media (max-width: 1220px) {
+      .stepper-track { grid-template-columns: repeat(3, 1fr); }
+      .workspace-grid { grid-template-columns: 1fr; }
+      .cand-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      .page-content { padding: 16px; }
+      .stepper-track, .cand-grid, .compare-cols, .layer-dual-bars { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-layout">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <a href="../dashboard/" class="brand-lockup">
+          <svg class="brand-emblem" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#111820" />
+            <path d="M10 10H20.5C26.85 10 31 14.1 31 20C31 25.9 26.85 30 20.5 30H10V25.2H20.1C23.8 25.2 26 23.15 26 20C26 16.85 23.8 14.8 20.1 14.8H10V10Z" fill="#FFFFFF" />
+            <path d="M10 14.5L18.5 20L10 25.5V14.5Z" fill="#D62828" />
+          </svg>
+          <div class="brand-wordmark">
+            <span class="brand-name">DON<span>PISHA</span></span>
+            <span class="brand-ai-pill">AI</span>
+          </div>
+        </a>
+        <button type="button" id="collapseSidebarBtn" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+      </div>
+
+      <div class="tenant-pill">
+        <div class="tenant-avatar">K</div>
+        <div class="tenant-meta">
+          <div class="tenant-name">Kawasaki</div>
+          <div class="tenant-sub">Energy & Control Div.</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Workspace</div>
+        <a href="../dashboard/" class="nav-item" title="Dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <div id="reqAccordion" class="nav-accordion open">
+          <button type="button" id="reqAccordionBtn" class="nav-item active" title="My Requirements">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <span class="nav-label">My Requirements</span>
+            <span class="nav-badge">12</span>
+            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="nav-submenu">
+            <a href="./index.html" class="nav-subitem active-sub" title="People (10)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <span class="nav-sub-label">People</span>
+              <span class="nav-sub-count">10</span>
+            </a>
+            <a href="../dashboard/" class="nav-subitem" title="Project (1)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span class="nav-sub-label">Project</span>
+              <span class="nav-sub-count">1</span>
+            </a>
+            <a href="../dashboard/" class="nav-subitem" title="Product (0)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+              <span class="nav-sub-label">Product</span>
+              <span class="nav-sub-count">0</span>
+            </a>
+            <a href="../dashboard/" class="nav-subitem" title="Partner (1)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+              <span class="nav-sub-label">Partner</span>
+              <span class="nav-sub-count">1</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ==================== MAIN COLUMN ==================== -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <h1 class="topbar-title">People Requirement Workspace</h1>
+          <span class="topbar-tz" id="topIdPill">HK-2611-5</span>
+        </div>
+
+        <div class="topbar-right">
+          <a href="./create.html" class="btn-outline" style="text-decoration:none;">Edit Requirement</a>
+          <a href="../login/" class="btn-outline" style="text-decoration:none;">Sign out</a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- Detail Header -->
+        <section class="detail-head">
+          <div>
+            <div class="back-row">
+              <a href="./index.html" class="back-link">← People Requirements</a>
+              <span class="req-badge-mono" id="heroCodeBadge">HK-2611-5 · PEOPLE / HAKEN</span>
+              <span id="holdBadge" class="req-badge-mono" style="display:none;background:var(--status-warning-bg);color:var(--status-warning);">ON HOLD</span>
+            </div>
+            <h2 class="detail-title" id="heroTitle">Senior CAD & GD&T Mechanical Engineer</h2>
+            <p class="detail-sub">Kawasaki · Energy Division 1 · Approver: Aota · Created Dec 10, 2026</p>
+          </div>
+
+          <div class="detail-actions">
+            <button type="button" id="toggleHoldBtn" class="btn-outline">Put on Hold</button>
+            <button type="button" id="openJdPdfBtn" class="btn-outline">📄 Preview JD PDF</button>
+            <button type="button" id="advanceStageBtn" class="btn-crimson">Advance to Step 4 →</button>
+          </div>
+        </section>
+
+        <!-- ==================== INTERACTIVE 6-STEP PIPELINE ==================== -->
+        <section class="stepper-card" aria-label="6-step requirement progress">
+          <div class="stepper-top">
+            <h2>6-Step People Requirement Pipeline</h2>
+            <span class="stepper-hint">Click any step (1–6) to preview its live workspace</span>
+          </div>
+
+          <div id="stepperTrack" class="stepper-track">
+            <button type="button" class="step-node done" data-step="1">
+              <div class="step-node-head"><span class="step-circle">✓</span><span class="step-owner">Kawasaki</span></div>
+              <div class="step-name">Requirement Submitted</div>
+              <div class="step-status">Completed · Dec 10</div>
+            </button>
+            <button type="button" class="step-node done" data-step="2">
+              <div class="step-node-head"><span class="step-circle">✓</span><span class="step-owner">iTechJapan</span></div>
+              <div class="step-name">Review & AI Sourcing</div>
+              <div class="step-status">Completed · Dec 14</div>
+            </button>
+            <button type="button" class="step-node viewing" data-step="3">
+              <div class="step-node-head"><span class="step-circle">3</span><span class="step-owner">Kawasaki</span></div>
+              <div class="step-name">Profile & 7-Layer Compare</div>
+              <div class="step-status">Active Stage</div>
+            </button>
+            <button type="button" class="step-node" data-step="4">
+              <div class="step-node-head"><span class="step-circle">4</span><span class="step-owner">Shared</span></div>
+              <div class="step-name">Interview & Selection</div>
+              <div class="step-status">Next Up</div>
+            </button>
+            <button type="button" class="step-node" data-step="5">
+              <div class="step-node-head"><span class="step-circle">5</span><span class="step-owner">Shared</span></div>
+              <div class="step-name">Contract & Onboarding</div>
+              <div class="step-status">Upcoming</div>
+            </button>
+            <button type="button" class="step-node" data-step="6">
+              <div class="step-node-head"><span class="step-circle">6</span><span class="step-owner">Deployed</span></div>
+              <div class="step-name">Active Resource</div>
+              <div class="step-status">Upcoming</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== MAIN WORKSPACE + SPEC RAIL ==================== -->
+        <section class="workspace-grid">
+          <div class="stage-panel">
+            <!-- STEP 1 & 2 PANE -->
+            <div id="pane-1" class="stage-pane">
+              <div class="stage-head">
+                <div>
+                  <h3>Step 1 · Requirement Submitted (Approved by Aota)</h3>
+                  <p>Requirement ID HK-2611-5 logged and released to iTechJapan Kobe Desk.</p>
+                </div>
+                <span class="nav-badge" style="background:var(--status-success-bg);color:var(--status-success);">Completed</span>
+              </div>
+              <div class="stage-body">
+                <div class="timeline-box">
+                  <div>
+                    <div style="font-weight:700;font-size:13.5px;">Client Approver Sign-off Recorded</div>
+                    <div style="font-size:12px;color:var(--ink-secondary);">Submitted by Aota (Energy Division 1) · JD PDF attached & indexed.</div>
+                  </div>
+                  <button type="button" class="btn-outline" onclick="openJdModal()">Open JD Document</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="pane-2" class="stage-pane">
+              <div class="stage-head">
+                <div>
+                  <h3>Step 2 · iTechJapan Review & Donpisha AI Sourcing</h3>
+                  <p>Screened 48 certified mechanical & rotating equipment profiles across Japan and Bengaluru.</p>
+                </div>
+                <span class="nav-badge" style="background:var(--status-success-bg);color:var(--status-success);">3 Profiles Shortlisted</span>
+              </div>
+              <div class="stage-body">
+                <div class="timeline-box">
+                  <div>
+                    <div style="font-weight:700;font-size:13.5px;">Donpisha AI Semantic Match Complete</div>
+                    <div style="font-size:12px;color:var(--ink-secondary);">Top 3 candidates exceeded 88% match threshold across SolidWorks, AutoCAD, GD&T & 7-layer certification.</div>
+                  </div>
+                  <button type="button" class="btn-crimson" onclick="selectStep(3)">Review Shortlist (Step 3) →</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 3 PANE (DEFAULT): SHORTLIST & 7-LAYER COMPARE -->
+            <div id="pane-3" class="stage-pane active">
+              <div class="stage-head">
+                <div>
+                  <h3>Step 3 · Shortlisted Certified Profiles (3)</h3>
+                  <p>Select 2 candidates to launch the Side-by-Side 7-Layer Interview Assessment Comparison.</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span id="selectedCounter" style="font-size:12.5px;font-weight:600;color:var(--ink-secondary);">2 Candidates Selected</span>
+                  <button type="button" id="compareBtn" class="btn-crimson">Compare 7-Layer (2) ↗</button>
+                </div>
+              </div>
+
+              <div class="stage-body">
+                <div id="candGrid" class="cand-grid"></div>
+              </div>
+            </div>
+
+            <!-- STEP 4 PANE: INTERVIEW SCHEDULING & SELECTION -->
+            <div id="pane-4" class="stage-pane">
+              <div class="stage-head">
+                <div>
+                  <h3>Step 4 · Interview Scheduling & Selection</h3>
+                  <p>Dual-timezone booking (JST / IST) and structured post-interview decision tracking.</p>
+                </div>
+                <button type="button" class="btn-crimson" onclick="showToast('Proposed new JST/IST interview slot — sent to iTechJapan coordinator')">+ Propose New Slot</button>
+              </div>
+              <div class="stage-body">
+                <div class="timeline-box">
+                  <div>
+                    <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--brand-crimson);">CONFIRMED · DEC 24 · 15:00 JST (11:30 IST) · 60 MIN</div>
+                    <div style="font-weight:700;font-size:14px;margin:2px 0;">Lokesh Kumar — Technical & Architecture Round</div>
+                    <div style="font-size:12px;color:var(--ink-secondary);">Panel: Aota (Approver), Energy Div 1 Lead, iTechJapan Coordinator</div>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn-outline" onclick="showToast('Requested 2nd technical round for Lokesh Kumar')">Next Round</button>
+                    <button type="button" class="btn-crimson" onclick="selectStep(5); showToast('Selected Lokesh Kumar — advancing to Step 5 Offer & Onboarding')">Select for Offer →</button>
+                  </div>
+                </div>
+
+                <div class="timeline-box">
+                  <div>
+                    <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--status-info);">CONFIRMED · DEC 26 · 14:00 JST (10:30 IST) · 60 MIN</div>
+                    <div style="font-weight:700;font-size:14px;margin:2px 0;">J. Thavane — CAD Drafting & GD&T Evaluation</div>
+                    <div style="font-size:12px;color:var(--ink-secondary);">Panel: Aota (Approver), Hasegawa Tatsuya</div>
+                  </div>
+                  <button type="button" class="btn-outline" onclick="openProfileDrawer('thavane')">View Profile</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 5 PANE: CONTRACT / OFFER & ONBOARDING -->
+            <div id="pane-5" class="stage-pane">
+              <div class="stage-head">
+                <div>
+                  <h3>Step 5 · Haken Contract & Onboarding Checklist</h3>
+                  <p>Finalize dispatch agreement, NDA, and Japan/Bengaluru CAD environment access.</p>
+                </div>
+                <span class="nav-badge crimson">Awaiting Approver Sign-Off</span>
+              </div>
+              <div class="stage-body">
+                <div class="checklist-item">
+                  <label class="checklist-left"><input type="checkbox" checked /> Haken Dispatch Contract (18 Months · Apr 2027 – Sep 2028)</label>
+                  <span style="font-size:11.5px;color:var(--status-success);font-weight:600;">Verified</span>
+                </div>
+                <div class="checklist-item">
+                  <label class="checklist-left"><input type="checkbox" checked /> Mutual NDA & Kawasaki CAD Security Clearance</label>
+                  <span style="font-size:11.5px;color:var(--status-success);font-weight:600;">Signed</span>
+                </div>
+                <div class="checklist-item">
+                  <label class="checklist-left"><input type="checkbox" id="chkProvision" /> SolidWorks / Secure Upload Vault Credentials Provisioned</label>
+                  <span style="font-size:11.5px;color:var(--ink-muted);font-weight:600;">Pending IT</span>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:6px;">
+                  <button type="button" class="btn-crimson" onclick="document.getElementById('chkProvision').checked=true; selectStep(6); showToast('Client Approver signed off — Engineer deployed to My Resources (Step 6)!')">Approve & Complete Onboarding (Step 6) →</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 6 PANE: ACTIVE DEPLOYMENT -->
+            <div id="pane-6" class="stage-pane">
+              <div class="stage-head">
+                <div>
+                  <h3>Step 6 · Active Deployment & My Resources</h3>
+                  <p>Engineers onboarded into Kawasaki Energy Division 1 with monthly utilization tracking.</p>
+                </div>
+                <span class="nav-badge" style="background:var(--status-success-bg);color:var(--status-success);">Fulfilled · Active</span>
+              </div>
+              <div class="stage-body">
+                <div class="timeline-box" style="background:#F4FBF8;border-color:rgba(15,138,95,0.28);">
+                  <div>
+                    <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--status-success);">ACTIVE RESOURCE · LINKED TO MY RESOURCES</div>
+                    <div style="font-weight:700;font-size:14.5px;margin:2px 0;">Lokesh Kumar & J. Thavane (2 / 2 Headcount Fulfilled)</div>
+                    <div style="font-size:12px;color:var(--ink-secondary);">Start Date: Apr 1, 2027 · Renewal Alert: Jul 1, 2028 · Monthly Reports Enabled</div>
+                  </div>
+                  <a href="../dashboard/" class="btn-outline" style="text-decoration:none;">Return to Dashboard →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Rail: Requirement Specifications -->
+          <aside class="spec-card">
+            <h3>Requirement Specifications</h3>
+            <div class="spec-list">
+              <div class="spec-row"><span>Requirement ID</span><strong style="font-family:var(--font-mono);">HK-2611-5</strong></div>
+              <div class="spec-row"><span>4P Category</span><strong>People → Haken (派遣)</strong></div>
+              <div class="spec-row"><span>Division</span><strong>Energy Division 1</strong></div>
+              <div class="spec-row"><span>Headcount</span><strong>2 Engineers</strong></div>
+              <div class="spec-row"><span>Experience</span><strong>Senior (10+ Years)</strong></div>
+              <div class="spec-row"><span>Expected Duration</span><strong>18 Months</strong></div>
+              <div class="spec-row"><span>Expected Start</span><strong style="font-family:var(--font-mono);">2027/04/01</strong></div>
+              <div class="spec-row"><span>Language</span><strong>Japanese & English</strong></div>
+              <div class="spec-row"><span>Client Approver</span><strong>Aota (Kawasaki)</strong></div>
+            </div>
+
+            <div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--ink-muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:0.04em;">Primary Skills</div>
+              <div class="cand-skills">
+                <span class="skill-chip">SolidWorks</span>
+                <span class="skill-chip">AutoCAD</span>
+                <span class="skill-chip">Creo</span>
+                <span class="skill-chip">GD&T</span>
+                <span class="skill-chip">Rotating Equipment</span>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--ink-muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:0.04em;">Supporting JD File</div>
+              <button type="button" class="jd-file-btn" onclick="openJdModal()">
+                <div style="text-align:left;">
+                  <div style="font-size:12.5px;font-weight:700;">Kawasaki_CAD_JD.pdf</div>
+                  <div style="font-size:11px;color:var(--ink-muted);">428 KB · Click to preview</div>
+                </div>
+                <span style="color:var(--brand-crimson);font-weight:700;font-size:12px;">Preview ↗</span>
+              </button>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SIDE-BY-SIDE 7-LAYER COMPARE ==================== -->
+  <div id="compareModal" class="overlay-backdrop center" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal-wide">
+      <div class="sheet-head obsidian">
+        <div>
+          <h3 id="compareTitle">7-Layer Certified Assessment Comparison</h3>
+          <p>Side-by-side Donpisha AI evaluation across all 7 technical, domain, and enterprise readiness layers.</p>
+        </div>
+        <button type="button" class="icon-btn" style="color:#fff;" data-close-overlay aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="compareBody"></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-outline" data-close-overlay>Close</button>
+        <button type="button" class="btn-crimson" onclick="closeOverlays(); selectStep(4); showToast('Moved selected candidates to Step 4 Interview Scheduling')">Proceed to Interview Scheduling (Step 4) →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER: FULL CERTIFIED PROFILE & RESUME ==================== -->
+  <div id="profileDrawer" class="overlay-backdrop drawer-mode" role="dialog" aria-modal="true">
+    <div class="slide-drawer">
+      <div class="sheet-head">
+        <div>
+          <h3 id="drawerCandName">Candidate Profile</h3>
+          <p id="drawerCandRole">Role & Certification</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-overlay aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="drawerCandBody"></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-outline" data-close-overlay>Close</button>
+        <button type="button" class="btn-crimson" onclick="closeOverlays(); selectStep(4); showToast('Opened Step 4 to book interview slot')">Schedule Interview</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: JD PDF PREVIEW ==================== -->
+  <div id="jdModal" class="overlay-backdrop center" role="dialog" aria-modal="true">
+    <div class="modal-wide" style="max-width:720px;">
+      <div class="sheet-head" style="background:var(--brand-crimson);color:#fff;">
+        <div>
+          <h3 style="color:#fff;">Job Description Document — Kawasaki_CAD_JD.pdf</h3>
+          <p style="color:rgba(255,255,255,0.85);">HK-2611-5 · People / Haken · Verified Attachment</p>
+        </div>
+        <button type="button" class="icon-btn" style="color:#fff;" data-close-overlay aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" style="background:var(--surface-canvas);">
+        <div class="pdf-paper">
+          <div style="border-bottom:2px solid #111820;padding-bottom:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:baseline;">
+            <strong style="font-size:18px;">Job Description — Senior CAD & GD&T Engineer</strong>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);">KAWASAKI · HK-2611-5</span>
+          </div>
+          <p><strong>Division:</strong> Energy Division 1 — Engineering Section 1</p>
+          <p><strong>Engagement Model:</strong> Haken (18 Months, extendable) · 2 Certified Engineers</p>
+          <p><strong>Core Responsibilities:</strong></p>
+          <ul style="margin:4px 0 14px;padding-left:20px;">
+            <li>Develop 3D mechanical assemblies and detailed manufacturing drawings in SolidWorks, Creo, and AutoCAD.</li>
+            <li>Perform GD&T stack-up analysis and structural tolerance validation for rotating equipment auxiliary systems.</li>
+            <li>Participate in weekly bilingual (EN/JP) design reviews with Kobe engineering leadership.</li>
+          </ul>
+          <p><strong>Required Qualifications:</strong> 10+ years industrial CAD/drafting experience, ISO/JIS drafting standards familiarity, and iTechJapan 7-Layer Certification (≥ 85/100).</p>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-outline" data-close-overlay>Close Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastMessage">Done</span>
+  </div>
+
+  <script>
+    const CANDIDATES = [
+      {
+        key: 'thavane',
+        initials: 'JT',
+        name: 'J. Thavane',
+        role: 'Manager Engineering & Drafting',
+        exp: '12 Years',
+        location: 'Chennai / Japan Ready',
+        match: 92,
+        certScore: 93,
+        tier: 'Gold Certified',
+        tierClass: '',
+        availability: 'Available Soon (Apr 2027)',
+        skills: ['SolidWorks', 'AutoCAD', 'Creo', 'GD&T'],
+        summary: '12+ years leading heavy industrial CAD drafting packages, tolerance analysis, and cross-border Japanese engineering documentation.',
+        layers: [94, 92, 96, 91, 93, 90, 92]
+      },
+      {
+        key: 'lokesh',
+        initials: 'LK',
+        name: 'Lokesh Kumar',
+        role: 'Sr. Rotating Equipment / Project Engineer',
+        exp: '24 Years',
+        location: 'Bengaluru, India',
+        match: 90,
+        certScore: 94,
+        tier: 'Gold Certified',
+        tierClass: '',
+        availability: 'Available Soon (Mar 2027)',
+        skills: ['Rotating Equipment', 'Auxiliary Systems', 'AutoCAD', 'GD&T'],
+        summary: '24 years specializing in turbines, compressors, auxiliary piping systems, and full lifecycle mechanical delivery for Asian EPCs.',
+        layers: [96, 95, 94, 93, 95, 90, 89]
+      },
+      {
+        key: 'harshitha',
+        initials: 'HA',
+        name: 'Harshitha',
+        role: 'Software & Industrial Data Engineer',
+        exp: '10 Years',
+        location: 'Tokyo, Japan',
+        match: 88,
+        certScore: 90,
+        tier: 'Silver Certified',
+        tierClass: 'silver',
+        availability: 'Available Immediately',
+        skills: ['SQL', 'Python', 'CAD Automation', 'Japanese N2'],
+        summary: 'Tokyo-based bilingual engineer focusing on industrial PLM/CAD data pipelines, SQL telemetry databases, and engineering automation.',
+        layers: [90, 89, 86, 88, 91, 94, 95]
+      }
+    ];
+
+    const LAYER_NAMES = [
+      'Layer 1 · Core Engineering Fundamentals',
+      'Layer 2 · Hands-on Problem Solving',
+      'Layer 3 · CAD / Domain Technical Depth',
+      'Layer 4 · Industrial QA & Safety Standards',
+      'Layer 5 · Project Delivery Track Record',
+      'Layer 6 · Japan Enterprise & Cultural Fit',
+      'Layer 7 · Bilingual Technical Communication'
+    ];
+
+    let selectedKeys = ['thavane', 'lokesh'];
+    let currentStep = 3;
+    let isOnHold = false;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    // Stepper Navigation (Click any Step 1–6!)
+    window.selectStep = function (stepNum) {
+      currentStep = stepNum;
+      document.querySelectorAll('.step-node').forEach((node) => {
+        const s = Number(node.dataset.step);
+        node.classList.remove('done', 'viewing');
+        const circle = node.querySelector('.step-circle');
+        if (s < stepNum) {
+          node.classList.add('done');
+          circle.textContent = '✓';
+        } else if (s === stepNum) {
+          node.classList.add('viewing');
+          circle.textContent = String(s);
+        } else {
+          circle.textContent = String(s);
+        }
+      });
+
+      document.querySelectorAll('.stage-pane').forEach((pane) => {
+        pane.classList.toggle('active', pane.id === `pane-${stepNum}`);
+      });
+
+      const advBtn = document.getElementById('advanceStageBtn');
+      if (stepNum < 6) {
+        advBtn.style.display = 'inline-flex';
+        advBtn.textContent = `Advance to Step ${stepNum + 1} →`;
+      } else {
+        advBtn.style.display = 'none';
+      }
+    };
+
+    document.querySelectorAll('.step-node').forEach((node) => {
+      node.addEventListener('click', () => selectStep(Number(node.dataset.step)));
+    });
+
+    document.getElementById('advanceStageBtn').addEventListener('click', () => {
+      if (currentStep < 6) {
+        selectStep(currentStep + 1);
+        showToast(`Previewing Step ${currentStep} of the 6-Step People Pipeline`);
+      }
+    });
+
+    // Render Candidate Cards (Step 3)
+    function renderCandidates() {
+      const grid = document.getElementById('candGrid');
+      grid.innerHTML = CANDIDATES.map((c) => {
+        const checked = selectedKeys.includes(c.key);
+        return `
+          <div class="cand-card ${checked ? 'selected' : ''}">
+            <div class="cand-top">
+              <div class="cand-ident">
+                <div class="cand-avatar">${c.initials}</div>
+                <div>
+                  <div class="cand-name">${c.name}</div>
+                  <div class="cand-role">${c.role}</div>
+                </div>
+              </div>
+              <input type="checkbox" class="cand-check" aria-label="Select ${c.name} for comparison" ${checked ? 'checked' : ''} onchange="toggleCompareKey('${c.key}')" />
+            </div>
+
+            <div class="cert-row">
+              <span class="match-score">${c.match}% Match</span>
+              <span class="cert-tier ${c.tierClass}">${c.tier.split(' ')[0]} · ${c.certScore}</span>
+            </div>
+
+            <div class="cand-meta">
+              <div><small>Experience</small><strong>${c.exp}</strong></div>
+              <div><small>Location</small><strong>${c.location}</strong></div>
+            </div>
+
+            <div class="cand-skills">
+              ${c.skills.map((s) => `<span class="skill-chip">${s}</span>`).join('')}
+            </div>
+
+            <div class="cand-actions">
+              <button type="button" class="btn-outline" style="justify-content:center;font-size:12px;" onclick="openProfileDrawer('${c.key}')">View Profile</button>
+              <button type="button" class="btn-crimson" style="height:34px;justify-content:center;font-size:12px;box-shadow:none;" onclick="selectStep(4); showToast('Scheduling interview with ${c.name}')">Interview</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const count = selectedKeys.length;
+      document.getElementById('selectedCounter').textContent = `${count} Candidate${count === 1 ? '' : 's'} Selected`;
+      const btn = document.getElementById('compareBtn');
+      btn.textContent = `Compare 7-Layer (${count}) ↗`;
+      btn.disabled = count < 2;
+      btn.style.opacity = count < 2 ? '0.55' : '1';
+    }
+
+    window.toggleCompareKey = function (key) {
+      if (selectedKeys.includes(key)) {
+        selectedKeys = selectedKeys.filter((k) => k !== key);
+      } else {
+        if (selectedKeys.length >= 2) selectedKeys.shift();
+        selectedKeys.push(key);
+      }
+      renderCandidates();
+    };
+
+    // Open Side-by-Side 7-Layer Comparison Modal
+    document.getElementById('compareBtn').addEventListener('click', () => {
+      if (selectedKeys.length < 2) {
+        showToast('Select 2 candidates to compare across all 7 layers');
+        return;
+      }
+      const a = CANDIDATES.find((c) => c.key === selectedKeys[0]);
+      const b = CANDIDATES.find((c) => c.key === selectedKeys[1]);
+
+      const body = document.getElementById('compareBody');
+      body.innerHTML = `
+        <div class="compare-cols">
+          <div class="compare-card" style="border-color:var(--brand-crimson-border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <strong style="font-size:15px;">${a.name}</strong>
+              <span class="match-score">${a.match}% Match</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:6px;">${a.role} · ${a.exp}</div>
+            <div style="font-size:11.5px;color:var(--ink-muted);">${a.location} · ${a.availability}</div>
+          </div>
+          <div class="compare-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <strong style="font-size:15px;">${b.name}</strong>
+              <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--ink-primary);">${b.match}% Match</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:6px;">${b.role} · ${b.exp}</div>
+            <div style="font-size:11.5px;color:var(--ink-muted);">${b.location} · ${b.availability}</div>
+          </div>
+        </div>
+        ${LAYER_NAMES.map((lname, idx) => `
+          <div class="layer-compare-row">
+            <div style="font-size:12.5px;font-weight:700;">${lname}</div>
+            <div class="layer-dual-bars">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span>${a.name}</span><strong style="font-family:var(--font-mono);color:var(--brand-crimson);">${a.layers[idx]}/100</strong></div>
+                <div class="bar-track"><div class="bar-fill-a" style="width:${a.layers[idx]}%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span>${b.name}</span><strong style="font-family:var(--font-mono);">${b.layers[idx]}/100</strong></div>
+                <div class="bar-track"><div class="bar-fill-b" style="width:${b.layers[idx]}%"></div></div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+      document.getElementById('compareModal').classList.add('open');
+    });
+
+    // Full Profile & Resume Drawer
+    window.openProfileDrawer = function (key) {
+      const c = CANDIDATES.find((x) => x.key === key);
+      if (!c) return;
+      document.getElementById('drawerCandName').textContent = `${c.name} — ${c.tier} (${c.certScore}/100)`;
+      document.getElementById('drawerCandRole').textContent = `${c.role} · ${c.exp} · ${c.location}`;
+      document.getElementById('drawerCandBody').innerHTML = `
+        <div style="padding:14px;border-radius:var(--radius-md);background:var(--surface-chrome);border:1px solid var(--border-subtle);font-size:13px;line-height:1.55;">
+          ${c.summary}
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:7px;">Verified Technical Skills</div>
+          <div class="cand-skills">${c.skills.map((s) => `<span class="skill-chip">${s}</span>`).join('')}</div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:9px;">7-Layer Interview Assessment Breakdown</div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            ${LAYER_NAMES.map((n, i) => `
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;"><span>${n}</span><span style="font-family:var(--font-mono);color:var(--brand-crimson);">${c.layers[i]}/100</span></div>
+                <div class="bar-track"><div class="bar-fill-a" style="width:${c.layers[i]}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('profileDrawer').classList.add('open');
+    };
+
+    window.openJdModal = function () {
+      document.getElementById('jdModal').classList.add('open');
+    };
+
+    document.getElementById('openJdPdfBtn').addEventListener('click', openJdModal);
+
+    // Hold Toggle
+    document.getElementById('toggleHoldBtn').addEventListener('click', (e) => {
+      isOnHold = !isOnHold;
+      document.getElementById('holdBadge').style.display = isOnHold ? 'inline-flex' : 'none';
+      e.currentTarget.textContent = isOnHold ? 'Resume Requirement' : 'Put on Hold';
+      showToast(isOnHold ? 'Requirement HK-2611-5 placed On Hold' : 'Requirement HK-2611-5 resumed');
+    });
+
+    // Overlay Closing
+    window.closeOverlays = function () {
+      document.querySelectorAll('.overlay-backdrop.open').forEach((m) => m.classList.remove('open'));
+    };
+
+    document.querySelectorAll('[data-close-overlay]').forEach((b) => b.addEventListener('click', closeOverlays));
+    document.querySelectorAll('.overlay-backdrop').forEach((b) => b.addEventListener('click', (e) => { if (e.target === b) closeOverlays(); }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOverlays(); });
+
+    // Shell Controls
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    document.getElementById('collapseSidebarBtn').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => { sidebar.classList.add('mobile-open'); backdrop.classList.add('open'); });
+    backdrop.addEventListener('click', () => { sidebar.classList.remove('mobile-open'); backdrop.classList.remove('open'); });
+    document.getElementById('reqAccordionBtn').addEventListener('click', () => document.getElementById('reqAccordion').classList.toggle('open'));
+
+    // Read optional ?step= query parameter
+    const params = new URLSearchParams(window.location.search);
+    const paramStep = Number(params.get('step'));
+    renderCandidates();
+    selectStep(paramStep >= 1 && paramStep <= 6 ? paramStep : 3);
+  </script>
+</body>
+</html>

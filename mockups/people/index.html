@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>People Requirements — Donpisha AI (ドンピシャ AI)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23111820'/%3E%3Cpath d='M10 10H20.5C26.85 10 31 14.1 31 20C31 25.9 26.85 30 20.5 30H10V25.2H20.1C23.8 25.2 26 23.15 26 20C26 16.85 23.8 14.8 20.1 14.8H10V10Z' fill='%23FFF'/%3E%3Cpath d='M10 14.5L18.5 20L10 25.5V14.5Z' fill='%23D62828'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/app-shell.css" />
+  <style>
+    .page-content {
+      padding: 24px 28px 36px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .nav-subitem.active-sub {
+      background: var(--brand-crimson-soft);
+      color: var(--brand-crimson);
+      font-weight: 700;
+    }
+
+    .nav-subitem.active-sub svg.sub-icon {
+      color: var(--brand-crimson);
+      opacity: 1;
+    }
+
+    .nav-subitem.active-sub .nav-sub-count {
+      color: var(--brand-crimson);
+    }
+
+    /* Header Row */
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .breadcrumb a {
+      color: var(--ink-muted);
+      text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--brand-crimson);
+    }
+
+    .breadcrumb span.cur {
+      color: var(--brand-crimson);
+    }
+
+    .page-heading {
+      margin: 0 0 4px;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .page-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Compact Metrics Strip */
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1;
+      color: var(--ink-primary);
+    }
+
+    .stat-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .stat-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .stat-badge.crimson {
+      background: var(--brand-crimson-soft);
+      color: var(--brand-crimson);
+    }
+
+    .stat-badge.success {
+      background: var(--status-success-bg);
+      color: var(--status-success);
+    }
+
+    /* Filter Toolbar Card */
+    .workspace-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .seg-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--t-fast);
+    }
+
+    .seg-tab.active {
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .filter-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--brand-crimson);
+    }
+
+    .search-box {
+      position: relative;
+      width: 240px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--ink-muted);
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px 0 31px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background: var(--surface-chrome);
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      background: var(--surface-card);
+      border-color: var(--brand-crimson);
+      box-shadow: 0 0 0 3px var(--brand-crimson-glow);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      padding: 2.5px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .view-btn {
+      width: 30px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+
+    .view-btn.active {
+      background: var(--surface-card);
+      color: var(--brand-crimson);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Data Table (List View) */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.req-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.req-table th {
+      text-align: left;
+      padding: 11px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      background: var(--surface-chrome);
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    table.req-table td {
+      padding: 13px 11px;
+      border-bottom: 1px solid var(--surface-subtle);
+      vertical-align: middle;
+    }
+
+    table.req-table tbody tr {
+      transition: background var(--t-fast);
+      cursor: pointer;
+    }
+
+    table.req-table tbody tr:hover {
+      background: #FCFBF9;
+    }
+
+    table.req-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .model-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--brand-crimson-soft);
+      color: var(--brand-crimson);
+      white-space: nowrap;
+    }
+
+    .model-tag.recruit {
+      background: var(--status-info-bg);
+      color: var(--status-info);
+    }
+
+    .req-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .req-title-link {
+      font-weight: 700;
+      color: var(--ink-primary);
+      text-decoration: none;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    table.req-table tbody tr:hover .req-title-link {
+      color: var(--brand-crimson);
+    }
+
+    .req-div-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .step-cell {
+      min-width: 155px;
+    }
+
+    .step-stage-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .step-stage-label span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .step-bars {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+    }
+
+    .step-bars i {
+      display: block;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border-subtle);
+    }
+
+    .step-bars i.done {
+      background: var(--status-success);
+    }
+
+    .step-bars i.current {
+      background: var(--brand-crimson);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill.open { background: var(--status-success-bg); color: var(--status-success); }
+    .status-pill.review { background: var(--brand-crimson-soft); color: var(--brand-crimson); }
+    .status-pill.interview { background: var(--status-info-bg); color: var(--status-info); }
+    .status-pill.draft { background: var(--status-warning-bg); color: var(--status-warning); }
+    .status-pill.hold { background: var(--surface-hover); color: var(--ink-secondary); }
+    .status-pill.fulfilled { background: #ECFDF5; color: #047857; }
+
+    .match-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .match-chip.has-match {
+      background: var(--status-success-bg);
+      color: var(--status-success);
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-row {
+      height: 29px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-default);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--t-fast);
+    }
+
+    .btn-row:hover {
+      border-color: var(--brand-crimson);
+      color: var(--brand-crimson);
+      background: var(--brand-crimson-soft);
+    }
+
+    .btn-row.primary {
+      background: var(--brand-crimson);
+      border-color: var(--brand-crimson);
+      color: #fff;
+    }
+
+    .btn-row.primary:hover {
+      background: var(--brand-crimson-hover);
+      color: #fff;
+    }
+
+    /* Grid View Cards */
+    .cards-grid {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding: 18px 20px;
+    }
+
+    .cards-grid.active {
+      display: grid;
+    }
+
+    .table-wrap.hidden {
+      display: none;
+    }
+
+    .req-grid-card {
+      background: var(--surface-chrome);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all var(--t-fast);
+    }
+
+    .req-grid-card:hover {
+      background: var(--surface-card);
+      border-color: var(--brand-crimson-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mini-skill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .table-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--surface-subtle);
+      background: var(--surface-chrome);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .empty-state {
+      display: none;
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+
+    .empty-state.show {
+      display: block;
+    }
+
+    @media (max-width: 1180px) {
+      .stat-strip { grid-template-columns: repeat(2, 1fr); }
+      .cards-grid.active { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      .page-content { padding: 16px; }
+      .stat-strip, .cards-grid.active { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-layout">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <a href="../dashboard/" class="brand-lockup">
+          <svg class="brand-emblem" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#111820" />
+            <path d="M10 10H20.5C26.85 10 31 14.1 31 20C31 25.9 26.85 30 20.5 30H10V25.2H20.1C23.8 25.2 26 23.15 26 20C26 16.85 23.8 14.8 20.1 14.8H10V10Z" fill="#FFFFFF" />
+            <path d="M10 14.5L18.5 20L10 25.5V14.5Z" fill="#D62828" />
+          </svg>
+          <div class="brand-wordmark">
+            <span class="brand-name">DON<span>PISHA</span></span>
+            <span class="brand-ai-pill">AI</span>
+          </div>
+        </a>
+        <button type="button" id="collapseSidebarBtn" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+      </div>
+
+      <div class="tenant-pill">
+        <div class="tenant-avatar">K</div>
+        <div class="tenant-meta">
+          <div class="tenant-name">Kawasaki</div>
+          <div class="tenant-sub" data-i18n="tenantSub">Energy & Control Div.</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label" data-i18n="navSecWorkspace">Workspace</div>
+
+        <a href="../dashboard/" class="nav-item" title="Dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span class="nav-label" data-i18n="navDashboard">Dashboard</span>
+        </a>
+
+        <button type="button" class="nav-item" data-toast-nav="Certified Profiles" title="Certified Profiles">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
+          <span class="nav-label" data-i18n="navCertified">Certified Profiles</span>
+          <span class="nav-badge crimson">18</span>
+        </button>
+
+        <div id="reqAccordion" class="nav-accordion open">
+          <button type="button" id="reqAccordionBtn" class="nav-item active" title="My Requirements">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            <span class="nav-label" data-i18n="navRequirements">My Requirements</span>
+            <span class="nav-badge">12</span>
+            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="nav-submenu">
+            <a href="./index.html" class="nav-subitem active-sub" title="People (10)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <span class="nav-sub-label" data-i18n="pillarPeople">People</span>
+              <span class="nav-sub-count">10</span>
+            </a>
+            <button type="button" class="nav-subitem" data-toast-nav="Project Requirements" title="Project (1)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span class="nav-sub-label" data-i18n="pillarProject">Project</span>
+              <span class="nav-sub-count">1</span>
+            </button>
+            <button type="button" class="nav-subitem" data-toast-nav="Product Requirements" title="Product (0)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+              <span class="nav-sub-label" data-i18n="pillarProduct">Product</span>
+              <span class="nav-sub-count">0</span>
+            </button>
+            <button type="button" class="nav-subitem" data-toast-nav="Partner Requirements" title="Partner (1)">
+              <svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+              <span class="nav-sub-label" data-i18n="pillarPartner">Partner</span>
+              <span class="nav-sub-count">1</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-section-label" data-i18n="navSecOps">Operations</div>
+
+        <button type="button" class="nav-item" data-toast-nav="My Interviews" title="My Interviews">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+          <span class="nav-label" data-i18n="navInterviews">My Interviews</span>
+          <span class="nav-badge">3</span>
+        </button>
+
+        <button type="button" class="nav-item" data-toast-nav="My Resources" title="My Resources">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-label" data-i18n="navResources">My Resources</span>
+          <span class="nav-badge">14</span>
+        </button>
+
+        <button type="button" class="nav-item" data-toast-nav="My Reports" title="My Reports">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span class="nav-label" data-i18n="navReports">My Reports</span>
+        </button>
+
+        <button type="button" class="nav-item" data-toast-nav="Upload Link Vault" title="Upload Link">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <span class="nav-label" data-i18n="navUpload">Upload Link</span>
+        </button>
+
+        <div class="nav-section-label" data-i18n="navSecOrg">Organization</div>
+
+        <button type="button" class="nav-item" data-toast-nav="Organization & RBAC" title="Organization">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+          <span class="nav-label" data-i18n="navOrg">Organization</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- ==================== MAIN COLUMN ==================== -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <h1 class="topbar-title" data-i18n="topbarTitle">My Requirements · People</h1>
+          <span class="topbar-tz">HAKEN & RECRUITMENT</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn active" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+          </div>
+
+          <div class="popover-wrap">
+            <button type="button" id="profileBtn" class="profile-trigger">
+              <div class="profile-avatar">AO</div>
+              <div class="profile-meta">
+                <span class="profile-name">Aota</span>
+                <span class="profile-role">Client Approver</span>
+              </div>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-muted)"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="profileDropdown" class="dropdown-panel compact">
+              <div class="menu-list">
+                <a href="../dashboard/" class="menu-action">Dashboard</a>
+                <div class="menu-sep"></div>
+                <a href="../login/" class="menu-action danger">Sign out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- Page Header -->
+        <section class="page-head">
+          <div>
+            <div class="breadcrumb">
+              <a href="../dashboard/">Dashboard</a> / <span>My Requirements</span> / <span class="cur">People</span>
+            </div>
+            <h2 class="page-heading" data-i18n="heading">People Requirements</h2>
+            <p class="page-sub" data-i18n="subtitle">
+              Track every Haken (派遣) and Recruitment Partner talent request from Draft through 6-Step Deployment.
+            </p>
+          </div>
+
+          <div class="head-actions">
+            <a href="./detail.html?id=HK-2611-5" class="btn-obsidian" style="text-decoration:none;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="2.1"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span data-i18n="btnOpenActive">Open Active 6-Step Workspace</span>
+            </a>
+            <a href="./create.html" class="btn-crimson" style="text-decoration:none;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              <span data-i18n="btnCreate">New People Requirement</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Summary KPI Strip -->
+        <section class="stat-strip">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label" data-i18n="s1Label">Total People Requests</div>
+              <div class="stat-val" id="statTotal">8</div>
+              <div class="stat-sub">6 Haken · 2 Recruitment</div>
+            </div>
+            <span class="stat-badge">4P · People</span>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-label" data-i18n="s2Label">Profiles Ready to Compare</div>
+              <div class="stat-val">3</div>
+              <div class="stat-sub">Step 3 · Action needed</div>
+            </div>
+            <span class="stat-badge crimson">7-Layer Ready</span>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-label" data-i18n="s3Label">Interviews & Offer Stage</div>
+              <div class="stat-val">2</div>
+              <div class="stat-sub">Steps 4–5 active</div>
+            </div>
+            <span class="stat-badge success">On Track</span>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-label" data-i18n="s4Label">Deployed / Fulfilled</div>
+              <div class="stat-val">1</div>
+              <div class="stat-sub">Linked to My Resources</div>
+            </div>
+            <span class="stat-badge">Step 6</span>
+          </div>
+        </section>
+
+        <!-- Main Filterable List / Grid Workspace -->
+        <section class="workspace-card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="seg-tabs" role="tablist">
+                <button type="button" class="seg-tab active" data-model="all">All Models (8)</button>
+                <button type="button" class="seg-tab" data-model="Haken">Haken (6)</button>
+                <button type="button" class="seg-tab" data-model="Recruitment Partner">Recruitment (2)</button>
+              </div>
+
+              <select id="statusFilter" class="filter-select" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="Profile Review">Profile Review (Step 3)</option>
+                <option value="Interviewing">Interviewing (Step 4)</option>
+                <option value="Contract">Contract & Onboarding (Step 5)</option>
+                <option value="Open">iTechJapan Review (Step 2)</option>
+                <option value="Draft">Draft (Step 0)</option>
+                <option value="Fulfilled">Fulfilled (Step 6)</option>
+              </select>
+
+              <select id="divisionFilter" class="filter-select" aria-label="Filter by division">
+                <option value="all">All Divisions</option>
+                <option value="Energy Division 1">Energy Division 1</option>
+                <option value="Electrical Control Division">Electrical Control Division</option>
+                <option value="Engineering Section 2">Engineering Section 2</option>
+              </select>
+            </div>
+
+            <div class="toolbar-right">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="reqSearch" placeholder="Search ID, title, CAD/PLC skill..." />
+              </div>
+
+              <div class="view-toggle" role="group" aria-label="Switch list or grid view">
+                <button type="button" id="btnListView" class="view-btn active" title="List view" aria-label="List view">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+                </button>
+                <button type="button" id="btnGridView" class="view-btn" title="Card grid view" aria-label="Card grid view">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- List View -->
+          <div id="tableWrap" class="table-wrap">
+            <table class="req-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Req ID</th>
+                  <th>Requirement & Division</th>
+                  <th>6-Step Pipeline</th>
+                  <th>Start Date</th>
+                  <th>Matches</th>
+                  <th>Status</th>
+                  <th>Approver</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="reqTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Grid View -->
+          <div id="cardsGrid" class="cards-grid"></div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="empty-state">
+            <p style="margin:0 0 12px;font-weight:600;">No People requirements match your current filter.</p>
+            <button type="button" id="resetFiltersBtn" class="btn-outline">Reset All Filters</button>
+          </div>
+
+          <div class="table-foot">
+            <span id="showingCount">Showing 8 of 8 People requirements</span>
+            <span>Click any row to open its full 6-Step Workspace</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastMessage">Done</span>
+  </div>
+
+  <script>
+    const PEOPLE_DATA = [
+      {
+        id: 'HK-2611-5',
+        model: 'Haken',
+        title: 'Senior CAD & GD&T Mechanical Engineer',
+        division: 'Energy Division 1',
+        headcount: 2,
+        duration: '18 Months',
+        startDate: '2027/04/01',
+        step: 3,
+        stepName: 'Profile & 7-Layer Compare',
+        matches: 3,
+        status: 'Profile Review',
+        statusClass: 'review',
+        approver: 'Aota',
+        skills: ['SolidWorks', 'AutoCAD', 'Creo', 'GD&T']
+      },
+      {
+        id: 'HK-2611-14',
+        model: 'Haken',
+        title: 'Industrial SQL & Backend Software Engineer',
+        division: 'Engineering Section 2',
+        headcount: 1,
+        duration: '12 Months',
+        startDate: '2027/05/01',
+        step: 4,
+        stepName: 'Interview & Selection',
+        matches: 2,
+        status: 'Interviewing',
+        statusClass: 'interview',
+        approver: 'Aota',
+        skills: ['Python', 'Django', 'SQL', 'Japanese N2']
+      },
+      {
+        id: 'RP-2611-1',
+        model: 'Recruitment Partner',
+        title: 'Lead Robotics & FANUC Integration Specialist',
+        division: 'Electrical Control Division',
+        headcount: 1,
+        duration: 'Permanent',
+        startDate: '2027/06/01',
+        step: 5,
+        stepName: 'Offer & Onboarding',
+        matches: 1,
+        status: 'Contract',
+        statusClass: 'interview',
+        approver: 'Aota',
+        skills: ['FANUC', 'ABB Robotics', 'Siemens PLC']
+      },
+      {
+        id: 'HK-2611-17',
+        model: 'Haken',
+        title: 'SW Dev — Turbine Control Firmware',
+        division: 'Electrical Control Division',
+        headcount: 3,
+        duration: '12 Months',
+        startDate: '2027/07/01',
+        step: 2,
+        stepName: 'iTechJapan Review',
+        matches: 0,
+        status: 'Open',
+        statusClass: 'open',
+        approver: 'Aota',
+        skills: ['Siemens PLC', 'Mitsubishi PLC', 'C++']
+      },
+      {
+        id: 'HK-2611-16',
+        model: 'Haken',
+        title: 'ソフトウェア開発者 (Full-Stack Web)',
+        division: 'Engineering Section 2',
+        headcount: 1,
+        duration: '12 Months',
+        startDate: '2027/07/07',
+        step: 3,
+        stepName: 'Profile & 7-Layer Compare',
+        matches: 2,
+        status: 'Profile Review',
+        statusClass: 'review',
+        approver: 'Aota',
+        skills: ['React', 'Django', 'PostgreSQL', 'EN+JP']
+      },
+      {
+        id: 'PP-HK-1',
+        model: 'Haken',
+        title: 'Rotating Equipment Project Engineer',
+        division: 'Energy Division 1',
+        headcount: 1,
+        duration: '24 Months',
+        startDate: '2027/03/15',
+        step: 3,
+        stepName: 'Profile & 7-Layer Compare',
+        matches: 2,
+        status: 'Profile Review',
+        statusClass: 'review',
+        approver: 'Aota',
+        skills: ['Auxiliary Systems', 'AutoCAD', 'CATIA']
+      },
+      {
+        id: 'RP-2611-2',
+        model: 'Recruitment Partner',
+        title: 'Senior Embedded Controls Architect',
+        division: 'Electrical Control Division',
+        headcount: 1,
+        duration: 'Permanent',
+        startDate: '2027/08/01',
+        step: 0,
+        stepName: 'Draft · Pending Submit',
+        matches: 0,
+        status: 'Draft',
+        statusClass: 'draft',
+        approver: 'Aota',
+        skills: ['RTOS', 'CAN Bus', 'ISO 26262']
+      },
+      {
+        id: 'HK-2610-9',
+        model: 'Haken',
+        title: 'CATIA V5 Structural Drafting Specialist',
+        division: 'Energy Division 1',
+        headcount: 2,
+        duration: '18 Months',
+        startDate: '2026/11/01',
+        step: 6,
+        stepName: 'Active Deployment',
+        matches: 2,
+        status: 'Fulfilled',
+        statusClass: 'fulfilled',
+        approver: 'Aota',
+        skills: ['CATIA', 'SolidWorks', 'GD&T']
+      }
+    ];
+
+    const I18N = {
+      en: {
+        topbarTitle: 'My Requirements · People',
+        heading: 'People Requirements',
+        subtitle: 'Track every Haken (派遣) and Recruitment Partner talent request from Draft through 6-Step Deployment.',
+        btnOpenActive: 'Open Active 6-Step Workspace',
+        btnCreate: 'New People Requirement',
+        s1Label: 'Total People Requests',
+        s2Label: 'Profiles Ready to Compare',
+        s3Label: 'Interviews & Offer Stage',
+        s4Label: 'Deployed / Fulfilled',
+        tenantSub: 'Energy & Control Div.',
+        navSecWorkspace: 'Workspace',
+        navDashboard: 'Dashboard',
+        navCertified: 'Certified Profiles',
+        navRequirements: 'My Requirements',
+        pillarPeople: 'People',
+        pillarProject: 'Project',
+        pillarProduct: 'Product',
+        pillarPartner: 'Partner',
+        navSecOps: 'Operations',
+        navInterviews: 'My Interviews',
+        navResources: 'My Resources',
+        navReports: 'My Reports',
+        navUpload: 'Upload Link',
+        navSecOrg: 'Organization',
+        navOrg: 'Organization'
+      },
+      ja: {
+        topbarTitle: '案件管理 · ピープル',
+        heading: 'ピープル案件一覧',
+        subtitle: '派遣（Haken）および採用パートナーの全案件を、下書きから6ステップ稼働開始まで一元管理します。',
+        btnOpenActive: '6ステップ進行画面を開く',
+        btnCreate: '新規ピープル案件を登録',
+        s1Label: 'ピープル案件総数',
+        s2Label: '7層比較・評価待ち',
+        s3Label: '面談・オファー進行中',
+        s4Label: '稼働開始・充足済み',
+        tenantSub: 'エネルギー・電気制御事業部',
+        navSecWorkspace: 'ワークスペース',
+        navDashboard: 'ダッシュボード',
+        navCertified: '認定人材',
+        navRequirements: '案件管理',
+        pillarPeople: 'ピープル',
+        pillarProject: 'プロジェクト',
+        pillarProduct: 'プロダクト',
+        pillarPartner: 'パートナー',
+        navSecOps: '運用・デリバリー',
+        navInterviews: '面談管理',
+        navResources: 'リソース管理',
+        navReports: 'レポート',
+        navUpload: 'アップロードリンク',
+        navSecOrg: '組織',
+        navOrg: '組織管理'
+      }
+    };
+
+    let selectedModel = 'all';
+    let currentView = 'list';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    function stepBarsHtml(step) {
+      let out = '<div class="step-bars">';
+      for (let i = 1; i <= 6; i++) {
+        const cls = i < step ? 'done' : i === step ? (step === 6 ? 'done' : 'current') : '';
+        out += `<i class="${cls}"></i>`;
+      }
+      return out + '</div>';
+    }
+
+    function getFiltered() {
+      const status = document.getElementById('statusFilter').value;
+      const div = document.getElementById('divisionFilter').value;
+      const q = document.getElementById('reqSearch').value.trim().toLowerCase();
+
+      return PEOPLE_DATA.filter((r) => {
+        if (selectedModel !== 'all' && r.model !== selectedModel) return false;
+        if (status !== 'all' && r.status !== status) return false;
+        if (div !== 'all' && r.division !== div) return false;
+        if (q) {
+          const hay = `${r.id} ${r.title} ${r.division} ${r.skills.join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function render() {
+      const rows = getFiltered();
+      const tbody = document.getElementById('reqTableBody');
+      const grid = document.getElementById('cardsGrid');
+      const empty = document.getElementById('emptyState');
+
+      document.getElementById('showingCount').textContent = `Showing ${rows.length} of ${PEOPLE_DATA.length} People requirements`;
+
+      if (!rows.length) {
+        tbody.innerHTML = '';
+        grid.innerHTML = '';
+        empty.classList.add('show');
+        return;
+      }
+      empty.classList.remove('show');
+
+      tbody.innerHTML = rows.map((r) => {
+        const isRec = r.model === 'Recruitment Partner';
+        const targetUrl = r.status === 'Draft' ? `./create.html?draft=${r.id}` : `./detail.html?id=${r.id}&step=${Math.max(1, r.step)}`;
+        const ctaLabel = r.status === 'Draft' ? 'Resume Draft' : r.step === 3 ? 'Compare →' : 'Open →';
+        return `
+          <tr onclick="window.location.href='${targetUrl}'">
+            <td><span class="model-tag ${isRec ? 'recruit' : ''}">${isRec ? 'Recruitment' : 'Haken (派遣)'}</span></td>
+            <td><span class="req-code">${r.id}</span></td>
+            <td>
+              <a class="req-title-link" href="${targetUrl}" onclick="event.stopPropagation()">${r.title}</a>
+              <span class="req-div-sub">${r.division} · ${r.headcount} ${r.headcount > 1 ? 'Engineers' : 'Engineer'} · ${r.duration}</span>
+            </td>
+            <td class="step-cell">
+              <div class="step-stage-label">${r.stepName} <span>${r.step}/6</span></div>
+              ${stepBarsHtml(r.step)}
+            </td>
+            <td style="font-family:var(--font-mono);font-size:12px;color:var(--ink-secondary);white-space:nowrap;">${r.startDate}</td>
+            <td><span class="match-chip ${r.matches > 0 ? 'has-match' : ''}">${r.matches > 0 ? `${r.matches} Certified` : 'Sourcing'}</span></td>
+            <td><span class="status-pill ${r.statusClass}">${r.status}</span></td>
+            <td style="font-size:12.5px;font-weight:600;">${r.approver}</td>
+            <td onclick="event.stopPropagation()">
+              <div class="row-actions">
+                <a class="btn-row ${r.step === 3 ? 'primary' : ''}" href="${targetUrl}">${ctaLabel}</a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      grid.innerHTML = rows.map((r) => {
+        const isRec = r.model === 'Recruitment Partner';
+        const targetUrl = r.status === 'Draft' ? `./create.html?draft=${r.id}` : `./detail.html?id=${r.id}&step=${Math.max(1, r.step)}`;
+        return `
+          <div class="req-grid-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="model-tag ${isRec ? 'recruit' : ''}">${isRec ? 'Recruitment' : 'Haken (派遣)'}</span>
+              <span class="status-pill ${r.statusClass}">${r.status}</span>
+            </div>
+            <div>
+              <div class="req-code" style="margin-bottom:3px;color:var(--ink-muted);">${r.id} · ${r.division}</div>
+              <a class="req-title-link" style="font-size:14.5px;" href="${targetUrl}">${r.title}</a>
+              <div class="req-div-sub">${r.headcount} ${r.headcount > 1 ? 'Engineers' : 'Engineer'} · ${r.duration} · Start ${r.startDate}</div>
+            </div>
+            <div class="card-skills">
+              ${r.skills.map((s) => `<span class="mini-skill">${s}</span>`).join('')}
+            </div>
+            <div>
+              <div class="step-stage-label">${r.stepName} <span>Step ${r.step}/6</span></div>
+              ${stepBarsHtml(r.step)}
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border-subtle);">
+              <span class="match-chip ${r.matches > 0 ? 'has-match' : ''}">${r.matches > 0 ? `${r.matches} Matched` : 'Sourcing'}</span>
+              <a class="btn-row ${r.step === 3 ? 'primary' : ''}" href="${targetUrl}">Open Workspace →</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Filters & View Switching
+    document.querySelectorAll('.seg-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        selectedModel = tab.dataset.model;
+        document.querySelectorAll('.seg-tab').forEach((t) => t.classList.toggle('active', t === tab));
+        render();
+      });
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', render);
+    document.getElementById('divisionFilter').addEventListener('change', render);
+    document.getElementById('reqSearch').addEventListener('input', render);
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      selectedModel = 'all';
+      document.querySelectorAll('.seg-tab').forEach((t) => t.classList.toggle('active', t.dataset.model === 'all'));
+      document.getElementById('statusFilter').value = 'all';
+      document.getElementById('divisionFilter').value = 'all';
+      document.getElementById('reqSearch').value = '';
+      render();
+    });
+
+    const tableWrap = document.getElementById('tableWrap');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const btnList = document.getElementById('btnListView');
+    const btnGrid = document.getElementById('btnGridView');
+
+    btnList.addEventListener('click', () => {
+      currentView = 'list';
+      btnList.classList.add('active');
+      btnGrid.classList.remove('active');
+      tableWrap.classList.remove('hidden');
+      cardsGrid.classList.remove('active');
+    });
+
+    btnGrid.addEventListener('click', () => {
+      currentView = 'grid';
+      btnGrid.classList.add('active');
+      btnList.classList.remove('active');
+      tableWrap.classList.add('hidden');
+      cardsGrid.classList.add('active');
+    });
+
+    // Shell Controls & Bilingual Toggle
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    document.getElementById('collapseSidebarBtn').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => { sidebar.classList.add('mobile-open'); backdrop.classList.add('open'); });
+    backdrop.addEventListener('click', () => { sidebar.classList.remove('mobile-open'); backdrop.classList.remove('open'); });
+    document.getElementById('reqAccordionBtn').addEventListener('click', () => document.getElementById('reqAccordion').classList.toggle('open'));
+
+    const profileDropdown = document.getElementById('profileDropdown');
+    document.getElementById('profileBtn').addEventListener('click', (e) => { e.stopPropagation(); profileDropdown.classList.toggle('open'); });
+    document.addEventListener('click', () => profileDropdown.classList.remove('open'));
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lang = btn.dataset.lang;
+        document.documentElement.lang = lang;
+        const dict = I18N[lang];
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+        document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.querySelectorAll('[data-toast-nav]').forEach((b) => {
+      b.addEventListener('click', () => showToast(`${b.dataset.toastNav} — planned as the next mockup screen`));
+    });
+
+    render();
+  </script>
+</body>
+</html>
